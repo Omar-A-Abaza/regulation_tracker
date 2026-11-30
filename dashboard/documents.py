@@ -13,6 +13,9 @@ STATUS_ICONS = {"success": "✅ Working", "partial": "⚠️ Partly working", "f
 RISK_BADGES = {"Action Required": ":red-badge[🔴 Action Required]", "Watch": ":orange-badge[🟡 Watch]",
                "Informational": ":gray-badge[⚪ Informational]"}
 RISK_ORDER = {"Action Required": 0, "Watch": 1, "Informational": 2}
+# What an AI summary was written from.
+BASIS = {"full_text": "the full text", "excerpt": "the key parts of the full text",
+         "description_only": "the title and description only"}
 SORTS = {
     "Newest published": lambda docs: data.sort_newest_first(docs),
     "Newest found": lambda docs: sorted(docs, key=lambda d: d.date_detected, reverse=True),
@@ -33,7 +36,7 @@ def render_summary(summary: dict) -> None:
         if summary.get("actions_required"):
             st.markdown("**What to do:**\n" + "\n".join(f"- {md(a)}" for a in summary["actions_required"]))
         meta = summary.get("_meta", {})
-        basis = "the full text" if meta.get("based_on") == "full_text" else "the title and description only"
+        basis = BASIS.get(meta.get("based_on"), BASIS["description_only"])
         st.caption(f"Written by AI ({meta.get('model', 'Claude')}) from {basis}, "
                    f"on {meta.get('summarized_at', '')[:10]}. Check the source before acting.")
 

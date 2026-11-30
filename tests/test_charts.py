@@ -27,3 +27,5 @@ def test_urgency_bars_use_the_urgency_colors():
     colors = {r["label"]: r["color"] for r in rows}
     assert colors == {"Action required": "#c0392b", "Watch": "#c8650c", "Informational": "#2e7d4f",
                       "Not summarized yet": "#c3c9d3"}
+    _, rows = layer_data(charts.urgency([("Action Required", 1), ("Watch", 2), ("Informational", 0), ("none", 0)]))
+    assert [r["label"] for r in rows] == ["Action required", "Watch", "Informational"]

@@ -60,8 +60,9 @@ def bars(rows: list[tuple[str, int]], *, colors: dict[str, str] | None = None) -
 
 
 def urgency(rows: list[tuple[str, int]]) -> alt.Chart:
-    """Documents per AI urgency level, in red, orange, green and gray."""
-    labelled = [(URGENCY_LABELS[k], n) for k, n in rows]
+    """Documents per AI urgency level, in red, orange, green and gray. "Not summarized yet" is
+    left out when there are none."""
+    labelled = [(URGENCY_LABELS[k], n) for k, n in rows if n or k != "none"]
     colors = {URGENCY_LABELS[k]: c for k, c in URGENCY_COLORS.items()}
     return bars(labelled, colors=colors)
 

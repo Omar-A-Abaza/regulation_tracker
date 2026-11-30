@@ -55,7 +55,7 @@ Follow [design_brief.md](design_brief.md).
 - [ ] Redo the All documents page (search, filters, cards, table)
 - [ ] Build the About / Method page, with a clear "not legal advice" note
 - [ ] Check every page on a phone (Home is done)
-- [ ] Keep the tests passing (154 now). Add tests for each new page.
+- [ ] Keep the tests passing (155 now). Add tests for each new page.
 - [ ] Take new screenshots for `docs/images/` and the README (Home is done)
 
 ### Sites to get ideas from

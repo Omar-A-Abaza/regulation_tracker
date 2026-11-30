@@ -125,7 +125,7 @@ Our World in Data style: clean lines and bars, plain headings.
 | Site name | **AI Regulation Tracker** (unchanged). |
 | Headline | "AI rules and deadlines, in plain English." |
 | Description | "We track new AI laws, rules and guidance from the EU and the US. Each one gets a short summary: who it affects, what to do, and by when." |
-| Tests | 154 pass (there were 130). The new ones cover Home, the menu and footer, the email box, the chart numbers, and the new link options. |
+| Tests | 155 pass (there were 130). The new ones cover Home, the menu and footer, the email box, the chart numbers, and the new link options. |
 
 ### Files changed so far (Home)
 

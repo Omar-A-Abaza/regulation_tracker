@@ -213,7 +213,7 @@ database/      the 3 tables and the helper functions everything uses
 dashboard/     the Streamlit app: the Home and All documents pages, the shared menu and footer (site.py + static/site.css),
                data loading, charts, and the fuse view (fuse.py + static/fuse.html)
 data/          the timeline, the starting documents, and the list of watched pages
-tests/         154 automated tests, using saved copies of real responses, a fake AI and a fake mail server
+tests/         155 automated tests, using saved copies of real responses, a fake AI and a fake mail server
 docs/          build notes, the fact check, the AI Act summary, and the design brief
 main.py        the commands above
 .github/       the weekly GitHub Actions job

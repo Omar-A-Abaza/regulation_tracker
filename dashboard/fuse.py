@@ -155,11 +155,14 @@ def document_item(doc: data.DocRow, when: date, today: date) -> dict:
 
 
 def build_items(milestones: list[dict], docs: list[data.DocRow], today: date) -> list[dict]:
-    """Every milestone, plus documents whose AI summary has a deadline still ahead. Soonest first."""
+    """Every milestone, plus documents whose AI summary has a deadline still ahead. Soonest first.
+    A document deadline on the same day as a milestone for the same law is left out: the
+    milestone already shows it, and lists the document under "Related documents"."""
     items = [milestone_item(m, docs, today) for m in milestones]
+    taken = {(m["date"], m["framework"]) for m in milestones}
     for doc in docs:
         when = document_deadline(doc)
-        if when and when >= today:
+        if when and when >= today and (when, doc.framework) not in taken:
             items.append(document_item(doc, when, today))
     return sorted(items, key=lambda i: (i["date"], i["kind"] != "milestone", i["title"]))
 
