@@ -35,26 +35,40 @@ Goal: a visitor types their email on the website, and gets the weekly update.
 
 ## 3. Make the website look better
 
-The site looks plain. Plan: collect ideas first, then change it.
+The site looks plain. The design is now decided. All the details are in [design_brief.md](design_brief.md).
 
-- [ ] Look through the sites below and save 5 to 8 screenshots you like
-- [ ] Write down what you like about each (colors, spacing, the font, how the numbers are shown)
-- [ ] Pick one simple style: 1 main color, 1 font, lots of space
+**Chosen style:** Our World in Data (main look) and Stripe (polish: top section, buttons, spacing).
+
+- [x] Collect ideas from other sites
+- [x] Pick one style: white, lots of space, serif headings, sans-serif body, 1 deep blue accent
+
+### Track 1: Streamlit redesign (do now)
+
+Follow [design_brief.md](design_brief.md).
+
+- [ ] Answer the open questions in the brief (colors, fonts, site name, what Streamlit allows)
 - [ ] Redo the home page first. It is the first thing people see.
+- [ ] Make the fuse board better (illustrated bombs, animation)
+- [ ] Add the charts
+- [ ] Build the timeline page
+- [ ] Redo the All documents page (search, filters, cards, table)
+- [ ] Build the About / Method page, with a clear "not legal advice" note
+- [ ] Add the email box to the footer of every page (looks only, until section 2 is done)
 - [ ] Check it on a phone
-- [ ] Add a clear "not legal advice" line on the site itself
+- [ ] Keep the 130 tests passing. Add tests for the new pages.
+- [ ] Take new screenshots for `docs/images/` and the README
 
 ### Sites to get ideas from
 
 **Data and tracker sites (closest to this project)**
-- Our World in Data: https://ourworldindata.org (clear charts, calm design)
+- Our World in Data: https://ourworldindata.org (clear charts, calm design) **← chosen: main look**
 - EU AI Act Explorer: https://artificialintelligenceact.eu (a regulation site done well)
 - IAPP US State Privacy Legislation Tracker: https://iapp.org (a tracker like ours)
 - FiveThirtyEight and The Pudding: https://pudding.cool (data told as a story)
 
 **Clean product sites (for layout, spacing, type)**
 - Linear: https://linear.app
-- Stripe: https://stripe.com
+- Stripe: https://stripe.com **← chosen: polish**
 - Vercel: https://vercel.com
 - Plausible Analytics: https://plausible.io (a simple, friendly dashboard)
 
@@ -65,6 +79,30 @@ The site looks plain. Plan: collect ideas first, then change it.
 - Awwwards: https://www.awwwards.com
 
 Also check the Streamlit gallery: https://streamlit.io/gallery
+
+## 4. Track 2: TypeScript rebuild plan (later)
+
+Only a plan. Not built now. Start only after Track 1 is done.
+
+- **What:** rebuild the site in Next.js with strict TypeScript. Based on Option B in `regulation_tracker_launch_plan.md`.
+- **Parts:**
+  - Front end: Next.js on Vercel
+  - API: FastAPI, read-only
+  - Database: Postgres (Neon or Supabase)
+  - Email: Resend or Postmark
+- **Reuse from Track 1:** the same pages, words, colors, bomb art and animation. See [design_brief.md](design_brief.md).
+- **Why:** full control of the design, a real sign-up flow, and a stronger portfolio piece.
+- **Keep the Streamlit site live** as the fallback until the new site is done.
+- **Time:** about 5 to 8 days.
+- **Model:** Claude Fable 5.2 for the plan. Sonnet 5.5 is enough for routine parts (API endpoints, tests).
+
+Steps:
+- [ ] Write the full build plan
+- [ ] Move the data from SQLite to Postgres
+- [ ] Build the read-only API
+- [ ] Build the 4 pages in Next.js
+- [ ] Add the real sign-up flow (rules in section 2)
+- [ ] Go live, then switch off the Streamlit site
 
 ## Later (only if you want)
 
