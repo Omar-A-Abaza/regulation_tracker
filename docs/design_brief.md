@@ -82,9 +82,10 @@ Our World in Data style: clean lines and bars, plain headings.
 
 ### Images
 
-- Charts and small flat category icons only
-- No photos
-- No big hero picture
+- Charts and small flat category icons.
+- **One drawing next to the headline** (changed Nov 29, 2026): a cartoon bomb whose fuse curls up to a spark, a law, and a calendar page with a deadline, over soft dots. It matches the fuse board. It's hidden on phones, so the headline and email box come first.
+- A pale blue band behind the top section.
+- No photos.
 
 ### Email sign-up
 
@@ -104,39 +105,47 @@ Our World in Data style: clean lines and bars, plain headings.
 
 ## Track 1: Streamlit redesign (do now)
 
-### Open questions to answer first
+### Answers to the open questions (decided Nov 29, 2026)
 
-- **Colors and fonts.** Pick the palette and the font pair. Decide how to load fonts: custom CSS through `st.markdown`, or inside the HTML component.
-- **What Streamlit allows.** Check: a custom top menu, a footer on every page, hiding Streamlit's default parts, and charts as hand-made SVG vs. Altair or Plotly.
-- **Bomb art.** Make it as reusable inline SVG. It must stay readable with 20+ bombs, and on phones.
-- **Sign-up form.** A form that only shows the UI is fine for now. Real sending is the TODO item, because it needs a private place to store emails.
-- **Site name and description.** The name and the 1 to 2 line description are not chosen yet.
-- **Tests.** Keep the 130 tests passing. Add tests for the new pages.
+| Question | Answer |
+|---|---|
+| Colors | Deep blue `#1b3a6b` for links, buttons and the wordmark. Text `#1c2230`, grey text `#5d6677`, lines `#e1e5eb`. For urgency only: red `#c0392b`, orange `#c8650c`, green `#2e7d4f`. |
+| Fonts | **Source Serif** for headings, **Source Sans** for body text. Streamlit ships both, so nothing loads from Google. That's also better for visitors' privacy. The fuse board's frame loads the same font files. |
+| Where the look lives | The theme is in `.streamlit/config.toml` (light only). Extra styling is in `dashboard/static/site.css`. |
+| Top menu | Streamlit's own menu is hidden. Ours is a text wordmark plus page links, in `dashboard/site.py`. |
+| Footer on every page | `app.py` draws it after each page. |
+| Streamlit's own parts | The "⋮" menu and the status widget are hidden. The header bar stays, because on phones it holds the button that opens the filters. |
+| Charts | Altair (it comes with Streamlit), styled like Our World in Data. Hand-made SVG is only for the fuse board. |
+| "Documents per week" chart | Shown per **month** instead. Most weeks have 0 or 1 documents, so a weekly line was almost flat. |
+| Bomb art | Inline SVG. All bombs share one set of shading, so 20+ bombs stay light. On phones, each fuse sits under its title. |
+| Fuse details | A panel beside the board shows the fuse you point at, so nothing on the page moves. On phones, tapping a fuse opens its details under it. (A pop-up card was tried first: it made the frame grow and pushed the page down.) |
+| Smooth motion | Animate only `transform` and `opacity`, never `left` or `width`. Moving the glow with `left` cost about 310 layout passes a second; now it's 0. Animations pause when the board is off screen. |
+| "Next deadline" link | Goes to the fuse board lower on Home for now. Point it at the Timeline page once that page exists. |
+| Sign-up form | Looks only, for now. It checks the address, says sign-up isn't open yet, and saves nothing. |
+| Site name | **AI Regulation Tracker** (unchanged). |
+| Headline | "AI rules and deadlines, in plain English." |
+| Description | "We track new AI laws, rules and guidance from the EU and the US. Each one gets a short summary: who it affects, what to do, and by when." |
+| Tests | 154 pass (there were 130). The new ones cover Home, the menu and footer, the email box, the chart numbers, and the new link options. |
 
-### Note on light mode
+### Files changed so far (Home)
 
-`.streamlit/config.toml` has no `[theme]` section on purpose, so the site follows the computer's light or dark setting. The new look is light only. So it is now fine to add a `[theme]` section. Update the comment in that file when you do.
+- `.streamlit/config.toml`: the theme
+- `dashboard/app.py`: top menu, the page, then the footer
+- `dashboard/site.py` and `dashboard/static/site.css`: the shared menu, footer, email box and styling (new)
+- `dashboard/home.py`: the Home page (new; it replaced `fuse_board.py`)
+- `dashboard/charts.py`: the charts (new)
+- `dashboard/fuse.py` and `dashboard/static/fuse.html`: the new bombs, animation and fonts
+- `dashboard/data.py`: numbers for the charts, and the email check
+- `dashboard/common.py`: finds the font files for the fuse board
+- `dashboard/documents.py`: two new link options (`?new=week`, `?sort=`)
+- `tests/`, `README.md`, `docs/images/home.png`
 
-### Files likely touched (confirm before starting)
+Still to come: new `timeline.py` and `about.py` pages, and a redo of `documents.py`.
 
-- `dashboard/app.py`
-- `dashboard/common.py`
-- `dashboard/fuse.py`
-- `dashboard/fuse_board.py`
-- `dashboard/static/fuse.html`
-- `dashboard/documents.py`
-- `dashboard/data.py`
-- `.streamlit/config.toml`
-- New pages: home, timeline, about
-- A new shared stylesheet
-- `docs/images/` (new screenshots)
-- `README.md`
+### How to check the look
 
-### How to build it
-
-- **Model:** Claude Fable 5.2 (the most capable). Claude Opus 5.5 is a good second choice.
-- **Effort:** high for the plan. xhigh for the visual work (bombs, animation, layout), because it needs many look-and-fix rounds.
-- Use one agent that can run the app and look at screenshots, so it can check what it draws.
+Run the app and look at it in a browser after each change, on a wide screen and a phone-sized one.
+The visual work (bombs, animation, layout) needs many look-and-fix rounds.
 
 ---
 

@@ -1,181 +1,213 @@
 <!doctype html>
-<html lang="en" data-theme="__THEME__">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fuse board</title>
 <style>
+  /*__FONTS__*/
   /* No color-scheme on purpose: Streamlit's page uses "normal", and a different value here
      would make browsers paint this frame's background instead of leaving it transparent. */
   :root {
-    --bomb-edge: transparent;
-    --text: #1f2330; --muted: #5d6475; --faint: #8a90a0; --line: #d9dce3; --panel: #ffffff;
-    --chip: #f0f2f6; --chip-on: #1f2330; --chip-on-text: #ffffff; --shadow: 0 8px 28px rgba(20, 24, 36, .18);
-    --bomb: #2b2f3a; --bomb-cap: #5d6475; --rope: #b08a5a; --rope-dark: #8a6a42; --rope-new: #c9a46f;
-    --red: #d62f37; --orange: #c46a00; --later: #5f7398; --ok: #1a8a3a; --bad: #d62f37;
-    --red-bg: #fde8e9; --orange-bg: #fff1dc; --later-bg: #e8edf6; --blown-bg: #eceef2;
-    --focus: #2b6cd8;
-  }
-  @media (prefers-color-scheme: dark) {
-    html[data-theme="auto"] {
-      --text: #e8eaf0; --muted: #a6acba; --faint: #7d8494; --line: #3a3f4c; --panel: #1b1f2a;
-      --chip: #262b37; --chip-on: #e8eaf0; --chip-on-text: #0e1117; --shadow: 0 8px 28px rgba(0, 0, 0, .55);
-      --bomb: #0b0d12; --bomb-cap: #7d8494; --bomb-edge: #6b7282; --rope: #a88356; --rope-dark: #7a5d3a; --rope-new: #c9a46f;
-      --red: #ff6369; --orange: #ffa94d; --later: #93a7cf; --ok: #4ccf72; --bad: #ff6369;
-      --red-bg: #3d1a1d; --orange-bg: #3b2a12; --later-bg: #232c3d; --blown-bg: #262a33;
-      --focus: #7aa7ff;
-    }
-  }
-  html[data-theme="dark"] {
-    --text: #e8eaf0; --muted: #a6acba; --faint: #7d8494; --line: #3a3f4c; --panel: #1b1f2a;
-    --chip: #262b37; --chip-on: #e8eaf0; --chip-on-text: #0e1117; --shadow: 0 8px 28px rgba(0, 0, 0, .55);
-    --bomb: #0b0d12; --bomb-cap: #7d8494; --bomb-edge: #6b7282; --rope: #a88356; --rope-dark: #7a5d3a; --rope-new: #c9a46f;
-    --red: #ff6369; --orange: #ffa94d; --later: #93a7cf; --ok: #4ccf72; --bad: #ff6369;
-    --red-bg: #3d1a1d; --orange-bg: #3b2a12; --later-bg: #232c3d; --blown-bg: #262a33;
-    --focus: #7aa7ff;
+    --text: #1c2230; --muted: #5d6677; --faint: #8a93a3; --line: #e1e5eb; --panel: #ffffff;
+    --hover: #f4f6f9; --accent: #1b3a6b; --accent-tint: #edf2f9;
+    --red: #c0392b; --orange: #b35a08; --green: #2e7d4f;
+    --red-bg: #fbeceb; --orange-bg: #fdf1e4; --green-bg: #e9f4ee; --plain-bg: #f1f3f6;
+    --rope: #c99c5e; --rope-dark: #9f7440; --rope-new: #e2bd84; --rope-new-dark: #c19a5f;
+    --serif: "Site Serif", "Source Serif 4", Georgia, "Times New Roman", serif;
+    --sans: "Site Sans", "Source Sans 3", "Source Sans Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; background: transparent; color: var(--text);
-    font: 14px/1.45 "Source Sans Pro", "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  html, body { margin: 0; background: transparent; color: var(--text); font: 15px/1.45 var(--sans); }
   html { overflow-x: hidden; }
-  body { padding: 2px 8px 8px; position: relative; }
-  a { color: var(--focus); }
-  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
-
-  /* ---- header strip */
-  .strip { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; color: var(--muted);
-    padding: 6px 0 10px; border-bottom: 1px solid var(--line); margin-bottom: 10px; }
-  .strip b { color: var(--text); }
-  .strip .sep { color: var(--faint); }
-  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
-  .dot.ok { background: var(--ok); } .dot.bad { background: var(--bad); }
+  body { padding: 2px 8px 8px; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 
   /* ---- filter chips */
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; align-items: center; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; align-items: center; }
   .chips .group-gap { width: 10px; }
-  .chip { border: 1px solid var(--line); background: var(--chip); color: var(--text); border-radius: 999px;
-    padding: 3px 11px; font: inherit; font-size: 13px; cursor: pointer; }
-  .chip[aria-pressed="true"] { background: var(--chip-on); color: var(--chip-on-text); border-color: var(--chip-on); }
+  .chip { border: 1px solid #d3d9e2; background: #fff; color: var(--text); border-radius: 999px;
+    padding: 4px 13px; font: inherit; font-size: 13.5px; cursor: pointer; transition: background .15s, border-color .15s; }
+  .chip:hover { border-color: var(--accent); }
+  .chip[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
   .chip.clear { background: transparent; border-style: dashed; color: var(--muted); }
 
-  /* ---- fuse rows */
-  .axis, .row { display: grid; grid-template-columns: minmax(220px, 36%) 1fr; column-gap: 14px; align-items: center; }
-  .axis { height: 22px; color: var(--faint); font-size: 11px; }
-  .axis .scale { position: relative; height: 100%; margin-left: 40px; margin-right: 16px; }
-  .axis .tick { position: absolute; bottom: 2px; transform: translateX(-50%); white-space: nowrap; }
-  .axis .tick::after { content: ""; position: absolute; left: 50%; top: 100%; height: 5px; border-left: 1px solid var(--line); }
-  .axis .lead { font-size: 11px; color: var(--faint); }
-  .row { min-height: 52px; padding: 4px 6px; margin: 0 -6px; border-radius: 8px; cursor: pointer; }
-  .row.moved { min-height: 66px; }
-  .row:hover, .row.active { background: var(--chip); }
-  .label { min-width: 0; }
-  .label .title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .label .meta { color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .label .left { font-weight: 600; }
-  .row.red .left { color: var(--red); } .row.orange .left { color: var(--orange); } .row.later .left { color: var(--later); }
-  .tag { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 4px; background: var(--chip);
-    color: var(--muted); border: 1px solid var(--line); margin-left: 4px; vertical-align: 1px; }
-  .track { position: relative; height: 40px; display: flex; align-items: center; }
-  .bomb { flex: none; width: 34px; height: 34px; }
-  .lane { position: relative; flex: 1; height: 100%; margin-left: 6px; margin-right: 16px; }
-  .lane::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px dotted var(--line); }
-  .rope { position: absolute; left: 0; top: calc(50% - 2px); height: 4px; border-radius: 2px;
-    background: repeating-linear-gradient(90deg, var(--rope) 0 5px, var(--rope-dark) 5px 7px); }
-  .rope .new { position: absolute; top: 0; bottom: 0; right: 0; border-radius: 2px;
-    background: repeating-linear-gradient(90deg, var(--rope-new) 0 5px, var(--rope) 5px 7px); }
-  .knot { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 3px;
-    transform: rotate(45deg); background: var(--rope-dark); border: 2px solid var(--panel); }
-  .knot-label { position: absolute; top: calc(50% + 8px); font-size: 11px; color: var(--muted); white-space: nowrap; }
-  .spark { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%;
-    background: radial-gradient(circle, #fffbe6 0 22%, #ffd34d 40%, rgba(255, 140, 0, .55) 62%, rgba(255, 90, 0, 0) 72%);
-    animation: flicker var(--speed, 1.4s) ease-in-out infinite alternate; }
-  .spark::before, .spark::after { content: ""; position: absolute; left: 50%; top: 50%; width: 2px; height: 2px;
-    border-radius: 50%; background: #ffcf40; animation: ember var(--speed, 1.4s) linear infinite; }
-  .spark::after { animation-delay: calc(var(--speed, 1.4s) / -2); background: #ff8a1f; }
-  .row.red .spark { --speed: .28s; width: 20px; height: 20px; margin: -10px 0 0 -10px;
-    background: radial-gradient(circle, #ffffff 0 20%, #ffe14d 36%, rgba(255, 70, 40, .75) 58%, rgba(255, 40, 0, 0) 72%); }
-  .row.orange .spark { --speed: .6s; }
-  .row.later .spark { --speed: 1.6s; opacity: .8; }
-  @keyframes flicker { from { transform: scale(.82); opacity: .78; } to { transform: scale(1.12); opacity: 1; } }
-  @keyframes ember { from { transform: translate(-50%, -50%); opacity: 1; }
-    to { transform: translate(7px, -11px); opacity: 0; } }
-  .row.red .bomb .body { fill: var(--bomb); stroke: var(--red); stroke-width: 1.5; }
+  /* ---- the board: fuses on the left, the details panel on the right (wide screens only) */
+  .board { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 28px; }
+  body.wide .board { grid-template-columns: minmax(0, 1fr) clamp(290px, 32%, 380px); }
+  .side { position: relative; min-height: 300px; }
+  #panel { position: absolute; inset: 0; overflow-y: auto; background: #fff; border: 1px solid var(--line);
+    border-radius: 12px; padding: 18px 20px; scrollbar-width: thin; scrollbar-color: #c3c9d3 transparent; }
+  #panel .hint { margin: -18px -20px 12px; padding: 9px 20px; font-size: 12.5px;
+    color: var(--muted); background: #fafbfc; border-bottom: 1px solid var(--line); border-radius: 12px 12px 0 0; }
+  .swap { animation: swap .18s ease-out; }
+  @keyframes swap { from { opacity: .35; } to { opacity: 1; } }
 
-  /* ---- already blew */
-  details.blown { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 8px; }
+  /* ---- axis + rows */
+  .axis, .row { display: grid; grid-template-columns: minmax(190px, 40%) 1fr; column-gap: 16px; align-items: center; }
+  .axis { height: 24px; color: var(--faint); font-size: 12px; }
+  .axis .scale { position: relative; height: 100%; margin-left: 58px; margin-right: 18px; }
+  .axis .tick { position: absolute; bottom: 3px; transform: translateX(-50%); white-space: nowrap; }
+  .axis .tick::after { content: ""; position: absolute; left: 50%; top: 100%; height: 5px; border-left: 1px solid var(--line); }
+  .axis .lead { font-size: 12px; color: var(--faint); }
+  .row { min-height: 62px; padding: 5px 8px; margin: 0 -8px; border-radius: 10px; cursor: pointer;
+    transition: background .15s, box-shadow .15s; }
+  .row.moved { min-height: 74px; }
+  .row:hover { background: var(--hover); }
+  .row.current { background: var(--accent-tint); box-shadow: inset 3px 0 0 var(--accent); }
+  .label { min-width: 0; }
+  .label .title { font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden; }
+  .label .meta { color: var(--muted); font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .label .left { font-weight: 700; }
+  .row.red .left { color: var(--red); } .row.orange .left { color: var(--orange); } .row.later .left { color: var(--green); }
+  .tag { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 0 7px; border-radius: 4px;
+    background: var(--plain-bg); color: var(--muted); margin-left: 6px; vertical-align: 1px; }
+
+  /* ---- the bomb */
+  .track { position: relative; height: 50px; display: flex; align-items: center; }
+  .bomb-wrap { position: relative; flex: none; width: 54px; height: 47px; }
+  .bomb { position: relative; display: block; width: 54px; height: 47px; overflow: visible; transform-origin: 41% 53%; }
+  .glow { position: absolute; left: -5px; top: -7px; width: 54px; height: 54px; border-radius: 50%; opacity: 0; }
+  .row.red .glow { background: radial-gradient(circle, rgba(192, 57, 43, .38) 0 35%, rgba(192, 57, 43, 0) 70%);
+    animation: glow 1.6s ease-in-out infinite; }
+  .row.orange .glow { background: radial-gradient(circle, rgba(200, 101, 12, .26) 0 35%, rgba(200, 101, 12, 0) 70%);
+    animation: glow 3.2s ease-in-out infinite; }
+  .row.red .bomb { animation: shake 3.2s ease-in-out infinite; }
+  @keyframes glow { 0%, 100% { opacity: .35; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.12); } }
+  @keyframes shake { 0%, 78%, 100% { transform: rotate(0); } 81% { transform: rotate(-7deg); }
+    84% { transform: rotate(6deg); } 87% { transform: rotate(-4deg); } 90% { transform: rotate(3deg); } 93% { transform: rotate(-1deg); } }
+
+  /* ---- the fuse. Everything that moves only uses transform and opacity, so the browser can
+     animate it smoothly without working out the page layout again on every frame. */
+  .lane { position: relative; flex: 1; height: 100%; margin-right: 18px; }
+  .lane::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px dashed var(--line); }
+  .rope { position: absolute; left: 0; top: calc(50% - 3px); height: 6px; border-radius: 3px; transform-origin: left center;
+    background: repeating-linear-gradient(-60deg, var(--rope) 0 4px, var(--rope-dark) 4px 6px);
+    box-shadow: 0 1px 1px rgba(60, 40, 10, .25), inset 0 1px 0 rgba(255, 255, 255, .3); }
+  .rope .new { position: absolute; top: 0; bottom: 0; right: 0; border-radius: 0 3px 3px 0;
+    background: repeating-linear-gradient(-60deg, var(--rope-new) 0 4px, var(--rope-new-dark) 4px 6px); }
+  /* A glow that runs from the spark down the fuse to the bomb: a rope-wide strip slides left. */
+  .burn { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; pointer-events: none;
+    animation: burn var(--burn, 4.8s) linear infinite; }
+  .burn::after { content: ""; position: absolute; right: -13px; top: -2px; width: 26px; height: 10px; border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(255, 214, 102, .95) 0 25%, rgba(255, 140, 30, .5) 55%, rgba(255, 120, 0, 0) 75%); }
+  .row.red .burn { --burn: 1.5s; } .row.orange .burn { --burn: 2.6s; }
+  @keyframes burn { 0% { transform: translateX(0); opacity: 0; } 12% { opacity: 1; } 88% { opacity: .9; }
+    100% { transform: translateX(-100%); opacity: 0; } }
+  /* The splice: where a moved deadline's old fuse was tied to a new piece. */
+  .knot { position: absolute; top: 50%; width: 9px; height: 14px; margin: -7px 0 0 -4.5px; border-radius: 3px;
+    background: repeating-linear-gradient(0deg, #6b4c26 0 2px, #8c6535 2px 4px); box-shadow: 0 1px 2px rgba(0, 0, 0, .3); }
+  .knot-label { position: absolute; top: calc(50% + 10px); font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .spark { position: absolute; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; pointer-events: none; }
+  .spark .s { position: absolute; inset: 0; }
+  .spark .halo { position: absolute; inset: -6px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 220, 120, .7) 0 20%, rgba(255, 150, 40, .25) 45%, rgba(255, 120, 0, 0) 68%);
+    animation: flicker var(--speed, 1.5s) ease-in-out infinite alternate; }
+  .spark svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible;
+    animation: twinkle var(--speed, 1.5s) ease-in-out infinite alternate; }
+  .spark i { position: absolute; left: 50%; top: 50%; width: 3px; height: 3px; border-radius: 50%; background: #ffc53d;
+    animation: ember var(--speed, 1.5s) linear infinite; }
+  .spark i:nth-of-type(2) { background: #ff8a1f; animation-delay: calc(var(--speed, 1.5s) / -3); --dx: -9px; }
+  .spark i:nth-of-type(3) { background: #ffd970; animation-delay: calc(var(--speed, 1.5s) / -1.5); --dx: 4px; }
+  .row.later .spark i:nth-of-type(n+2) { display: none; }
+  .row.red .spark { --speed: .32s; } .row.red .spark .s { transform: scale(1.25); }
+  .row.orange .spark { --speed: .6s; } .row.orange .spark .s { transform: scale(1.08); }
+  @keyframes flicker { from { transform: scale(.8); opacity: .7; } to { transform: scale(1.15); opacity: 1; } }
+  @keyframes twinkle { from { transform: rotate(-12deg) scale(.86); } to { transform: rotate(14deg) scale(1.08); } }
+  @keyframes ember { from { transform: translate(-50%, -50%); opacity: 1; }
+    to { transform: translate(var(--dx, 8px), -16px); opacity: 0; } }
+  /* Off screen: stop moving, to save the computer's work. */
+  body.paused *, body.paused *::before, body.paused *::after { animation-play-state: paused !important; }
+
+  /* ---- already in force */
+  details.blown { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
   details.blown summary { cursor: pointer; color: var(--muted); font-weight: 600; padding: 4px 0; }
-  .bursts { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 0 4px; }
-  .burst { display: flex; gap: 8px; align-items: center; background: var(--blown-bg); color: var(--muted);
-    border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px 6px 6px; max-width: 340px;
-    cursor: pointer; font: inherit; text-align: left; }
-  .burst:hover, .burst.active { border-color: var(--faint); }
-  .burst svg { flex: none; width: 28px; height: 28px; }
-  .burst .t { font-weight: 600; color: var(--text); opacity: .8; font-size: 13px; display: -webkit-box;
+  details.blown summary svg { width: 20px; height: 20px; vertical-align: -5px; margin: 0 4px 0 2px; }
+  .bursts { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; padding: 10px 0 4px; }
+  .burst { display: flex; gap: 10px; align-items: center; background: #fafbfc; color: var(--muted);
+    border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px 7px 7px;
+    cursor: pointer; font: inherit; text-align: left; transition: border-color .15s, background .15s; }
+  .burst:hover { border-color: #c3cad5; background: #fff; }
+  .burst.current { border-color: var(--accent); background: var(--accent-tint); }
+  .burst svg { flex: none; width: 40px; height: 40px; }
+  .burst .t { font-weight: 600; color: var(--text); font-size: 14px; display: -webkit-box;
     -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .burst .s { font-size: 12px; }
+  .burst .s { font-size: 13px; }
   .empty { color: var(--muted); padding: 16px 0; }
 
-  /* ---- the card */
-  #card { position: absolute; z-index: 10; width: min(440px, calc(100vw - 16px)); background: var(--panel);
-    color: var(--text); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow);
-    padding: 14px 16px; overflow-y: auto; max-height: 440px; display: none;
-    scrollbar-width: thin; scrollbar-color: var(--faint) transparent; }
-  #card.open { display: block; }
-  #card h3 { margin: 6px 0 2px; font-size: 16px; line-height: 1.3; }
-  #card .when { color: var(--muted); margin-bottom: 8px; }
-  #card .sec { margin-top: 8px; }
-  #card .sec > b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
-  #card ul { margin: 2px 0 0; padding-left: 18px; }
-  #card p { margin: 2px 0 0; }
-  #card .linked li { margin-bottom: 6px; }
-  #card .linked a { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  #card .linked ul ul { padding-left: 16px; color: var(--muted); }
-  #card .close { position: absolute; top: 6px; right: 8px; border: 0; background: transparent; color: var(--muted);
-    font-size: 18px; cursor: pointer; line-height: 1; padding: 4px; }
-  .badge { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 1px 9px; margin-right: 4px; }
+  /* ---- details: in the panel on wide screens, or opened under a fuse on narrow ones */
+  .details h3 { margin: 8px 0 2px; font: 600 19px/1.25 var(--serif); }
+  .details .when { color: var(--muted); margin-bottom: 6px; }
+  .details .sec { margin-top: 11px; }
+  .details .sec > b { display: block; font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .details ul { margin: 2px 0 0; padding-left: 18px; }
+  .details p { margin: 2px 0 0; }
+  .details .linked li { margin-bottom: 6px; }
+  .details .linked a { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .details .linked ul ul { padding-left: 16px; color: var(--muted); }
+  .inline { margin: 2px 0 8px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: #fff;
+    animation: swap .18s ease-out; }
+  .bursts .inline { grid-column: 1 / -1; margin: 0; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 1px 10px; margin-right: 4px; }
   .badge.red { background: var(--red-bg); color: var(--red); }
   .badge.orange { background: var(--orange-bg); color: var(--orange); }
-  .badge.later { background: var(--later-bg); color: var(--later); }
-  .badge.blown, .badge.plain { background: var(--blown-bg); color: var(--muted); }
+  .badge.later, .badge.green { background: var(--green-bg); color: var(--green); }
+  .badge.blown, .badge.plain { background: var(--plain-bg); color: var(--muted); }
   .muted { color: var(--muted); }
 
-  /* Room for an open card even when only a few fuses are shown. */
-  body.full { min-height: 460px; }
-
   /* ---- small mode (strip on the documents page) */
-  body.small .row { min-height: 44px; }
-  body.small .row.moved { min-height: 44px; }
+  body.small .row { min-height: 50px; }
+  body.small .row.moved { min-height: 50px; }
   body.small .knot-label { display: none; }
 
   /* ---- phones: fuses stack under their labels */
   @media (max-width: 640px) {
     .axis, .row { grid-template-columns: 1fr; }
     .axis .lead { display: none; }
-    .row { padding-top: 8px; }
-    .label .title { white-space: normal; }
+    .row { padding-top: 10px; }
+    .label .title { -webkit-line-clamp: 3; }
+    .bursts { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .spark, .spark::before, .spark::after { animation: none !important; }
-    .spark::before, .spark::after { display: none; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .burn, .spark i { display: none; }
+    .glow { opacity: .6; }
   }
 </style>
 </head>
 <body>
+<!-- Shared shading for every bomb. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="fb-body" cx="34%" cy="30%" r="78%">
+      <stop offset="0" stop-color="#6a7488"/><stop offset=".42" stop-color="#2c3343"/><stop offset="1" stop-color="#0f1219"/>
+    </radialGradient>
+    <linearGradient id="fb-cap" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cfd5de"/><stop offset=".5" stop-color="#8d96a7"/><stop offset="1" stop-color="#5c6577"/>
+    </linearGradient>
+    <radialGradient id="fb-flash" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffe7b0"/><stop offset=".6" stop-color="#f6c27e"/><stop offset="1" stop-color="#ec9f55"/>
+    </radialGradient>
+  </defs>
+</svg>
 <div id="app"></div>
-<div id="card" role="dialog" aria-modal="false" aria-labelledby="card-title"></div>
 <script>
 (function () {
   "use strict";
   var DATA = /*__DATA__*/null;
   var SMALL = DATA.mode === "small";
   var app = document.getElementById("app");
-  var card = document.getElementById("card");
+  var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var wideQuery = window.matchMedia("(min-width: 820px)");
   document.body.classList.add(SMALL ? "small" : "full");
 
-  var AI_BADGES = { "Action Required": ["red", "🔴 Action Required"], "Watch": ["orange", "🟡 Watch"],
-                    "Informational": ["plain", "⚪ Informational"] };
+  var AI_BADGES = { "Action Required": ["red", "Action required"], "Watch": ["orange", "Watch"],
+                    "Informational": ["green", "Informational"] };
   var on = { region: new Set(), cat: new Set() };
-  var pinned = null, active = null, hideTimer = null, refocusing = false;
+  var current = null;      // the item shown in the panel (wide) or opened under its fuse (narrow)
+  var drawn = false, blownOpen = false, panel = null;
 
   function el(tag, attrs, kids) {
     var node = document.createElement(tag);
@@ -192,14 +224,33 @@
     var safe = /^https?:\/\//i.test(url || "") ? url : "#";
     return el("a", { href: safe, target: "_blank", rel: "noopener noreferrer", text: text });
   }
+  function wide() { return wideQuery.matches; }
 
-  var BOMB = '<svg class="bomb" viewBox="0 0 40 40" aria-hidden="true">' +
-    '<rect x="27" y="16" width="9" height="8" rx="1.5" fill="var(--bomb-cap)"/>' +
-    '<circle class="body" cx="17" cy="20" r="14" fill="var(--bomb)" stroke="var(--bomb-edge)" stroke-width="1.2"/>' +
-    '<ellipse cx="11.5" cy="14" rx="4" ry="2.6" fill="#fff" opacity=".28" transform="rotate(-35 11.5 14)"/></svg>';
-  var BURST = '<svg viewBox="0 0 40 40" aria-hidden="true"><polygon fill="var(--faint)" opacity=".55" ' +
-    'points="20,1 24,13 36,7 29,18 39,22 27,25 32,37 21,29 14,39 13,27 2,30 10,20 1,12 13,13 9,2 18,10"/>' +
-    '<circle cx="20" cy="20" r="5" fill="var(--panel)" opacity=".9"/></svg>';
+  // A cartoon bomb: shaded iron ball, a metal cap with two bands, a short stub of fuse.
+  var BOMB = '<span class="glow"></span><svg class="bomb" viewBox="0 0 46 40" aria-hidden="true">' +
+    '<ellipse cx="19" cy="37.6" rx="11.5" ry="1.9" fill="#1c2230" opacity=".13"/>' +
+    '<circle cx="19" cy="21" r="14.6" fill="url(#fb-body)" stroke="#0b0d12" stroke-width="1.5"/>' +
+    '<path d="M8.6 27.5 A12.4 12.4 0 0 0 27.4 30.8" fill="none" stroke="#97a2b8" stroke-width="1.4" stroke-linecap="round" opacity=".45"/>' +
+    '<ellipse cx="13.2" cy="14.6" rx="5.2" ry="3" fill="#fff" opacity=".5" transform="rotate(-38 13.2 14.6)"/>' +
+    '<circle cx="9.9" cy="19.6" r="1.3" fill="#fff" opacity=".4"/>' +
+    '<rect x="31" y="15.2" width="7.6" height="11.6" rx="2" fill="url(#fb-cap)" stroke="#0b0d12" stroke-width="1.3"/>' +
+    '<rect x="33.1" y="15.8" width="1.3" height="10.4" fill="#3d4454" opacity=".45"/>' +
+    '<rect x="35.6" y="15.8" width="1.3" height="10.4" fill="#3d4454" opacity=".45"/>' +
+    '<rect x="31.8" y="16.4" width="6" height="1.6" rx=".8" fill="#fff" opacity=".45"/>' +
+    '<rect x="38.4" y="18.2" width="8" height="5.6" rx="2.4" fill="#b88c52" stroke="#7d5a2e" stroke-width=".8"/>' +
+    '</svg>';
+  // A deadline that has passed: a puff of smoke over a soft flash, with bits of shell flying off.
+  var BURST = '<svg viewBox="0 0 48 48" aria-hidden="true">' +
+    '<polygon fill="url(#fb-flash)" opacity=".8" points="24,2 28.5,13 40,7 34,18.5 46.5,22 34.5,27.5 41,40 28.5,33 24,46 19.5,33.5 7,40.5 13.5,28 1.5,23 13.5,18 7.5,6.5 19.5,13"/>' +
+    '<circle cx="18" cy="27" r="7.5" fill="#d9dde3"/><circle cx="27" cy="23.5" r="8.5" fill="#cdd2da"/>' +
+    '<circle cx="24" cy="30" r="7.5" fill="#e3e6eb"/><circle cx="15" cy="31.5" r="5.5" fill="#d3d8df"/>' +
+    '<circle cx="32" cy="30.5" r="6" fill="#dadee4"/><circle cx="22" cy="21" r="5" fill="#e6e9ed"/>' +
+    '<path d="M5 9 l6 1.5 -2.5 4.5z" fill="#2c3343"/><path d="M41 37 l5 -2.5 .5 5.5z" fill="#2c3343"/>' +
+    '<path d="M40 8 l3.5 3 -4 1.5z" fill="#3d4454"/></svg>';
+  var SPARK = '<span class="s"><span class="halo"></span><svg viewBox="-12 -12 24 24">' +
+    '<path d="M0 -11 L2.2 -2.2 L11 0 L2.2 2.2 L0 11 L-2.2 2.2 L-11 0 L-2.2 -2.2Z" fill="#ffcf3d"/>' +
+    '<path d="M-7 -7 L0 -1.6 L7 -7 L1.6 0 L7 7 L0 1.6 L-7 7 L-1.6 0Z" fill="#ff8f1f" opacity=".9"/>' +
+    '<circle r="3.4" fill="#fffbe6"/></svg><i></i><i></i><i></i></span>';
 
   function matches(item) {
     if (on.region.size && !on.region.has(item.region)) return false;
@@ -207,34 +258,11 @@
     return true;
   }
 
-  // ---------------------------------------------------------------- header + chips
-  function renderHeader() {
-    var h = DATA.header;
-    if (!h) return null;
-    var parts = [];
-    parts.push(el("span", {}, [h.updated ? "Updated " : "Not checked yet", h.updated ? el("b", { text: h.updated }) : null,
-      h.updated_ago ? el("span", { class: "muted", text: " (" + h.updated_ago + ")" }) : null]));
-    parts.push(el("span", {}, [el("b", { text: String(h.new_this_week) }), " new this week"]));
-    parts.push(el("span", {}, [el("b", { text: String(h.needs_action) }), " need action"]));
-    var health;
-    if (!h.sources) health = el("span", {}, [el("span", { class: "dot bad", "aria-hidden": "true" }), "Sources not checked yet"]);
-    else if (h.failing.length) health = el("span", {}, [el("span", { class: "dot bad", "aria-hidden": "true" }),
-      "Failing: ", el("b", { text: h.failing.join(", ") })]);
-    else health = el("span", {}, [el("span", { class: "dot ok", "aria-hidden": "true" }), "All " + h.sources + " sources working"]);
-    parts.push(health);
-    var strip = el("div", { class: "strip", role: "status" });
-    parts.forEach(function (p, i) {
-      if (i) strip.append(el("span", { class: "sep", "aria-hidden": "true", text: "·" }));
-      strip.append(p);
-    });
-    return strip;
-  }
-
+  // ---------------------------------------------------------------- chips
   function chip(group, key, label) {
     var b = el("button", { class: "chip", type: "button", "aria-pressed": String(on[group].has(key)), text: label });
     b.addEventListener("click", function () {
       on[group].has(key) ? on[group].delete(key) : on[group].add(key);
-      hideCard(true);
       render();
       var again = app.querySelector('.chip[data-k="' + group + ":" + key + '"]');
       if (again) again.focus();
@@ -252,7 +280,7 @@
     Object.keys(DATA.categories).forEach(function (k) { if (present.cat.has(k)) box.append(chip("cat", k, DATA.categories[k])); });
     if (on.region.size || on.cat.size) {
       var clear = el("button", { class: "chip clear", type: "button", text: "Clear filters" });
-      clear.addEventListener("click", function () { on.region.clear(); on.cat.clear(); hideCard(true); render(); });
+      clear.addEventListener("click", function () { on.region.clear(); on.cat.clear(); render(); });
       box.append(clear);
     }
     return box;
@@ -268,23 +296,23 @@
       tick.style.left = pct(t.at);
       scale.append(tick);
     });
-    return el("div", { class: "axis" }, [el("div", { class: "lead", text: "Fuse length = time left (log scale)" }), scale]);
+    return el("div", { class: "axis" }, [el("div", { class: "lead", text: "Fuse length = time left" }), scale]);
   }
 
   function renderRow(item) {
     var cls = "row " + item.urgency + (item.moved ? " moved" : "");
     var aria = item.title + ". " + item.date_label + ", " + item.when + "." + (item.moved ? " " + item.moved.label + "." : "");
-    var row = el("div", { class: cls, tabindex: "0", role: "button", "aria-haspopup": "dialog",
-                          "aria-expanded": "false", "aria-label": aria });
+    var row = el("div", { class: cls, tabindex: "0", role: "button", "aria-label": aria });
     var meta = el("div", { class: "meta" }, [el("span", { class: "left", text: item.when }), " · " + item.date_label]);
     if (item.where) meta.append(" · " + item.where);
     var title = el("div", { class: "title", text: item.title });
-    if (item.kind === "document") title.append(el("span", { class: "tag", text: "from a document" }));
+    if (item.kind === "document") title.append(el("span", { class: "tag", text: "From a document" }));
     row.append(el("div", { class: "label" }, [title, meta]));
 
     var lane = el("div", { class: "lane" });
     var rope = el("div", { class: "rope" });
     rope.style.width = pct(item.fuse);
+    if (item.fuse > 0.04) rope.append(el("span", { class: "burn" }));
     lane.append(rope);
     if (item.moved) {
       var knotAt = Math.max(item.moved.knot, 0.015);
@@ -301,18 +329,32 @@
       if (knotAt > 0.5) kl.style.transform = "translateX(-100%)";  // keep it inside the lane
       lane.append(kl);
     }
-    var spark = el("div", { class: "spark" });
+    var spark = el("div", { class: "spark", html: SPARK });
     spark.style.left = pct(item.fuse);
     lane.append(spark);
-    var track = el("div", { class: "track", "aria-hidden": "true", html: BOMB });
-    track.append(lane);
+    var track = el("div", { class: "track", "aria-hidden": "true" }, [el("span", { class: "bomb-wrap", html: BOMB }), lane]);
     row.append(track);
     wire(row, item);
     return row;
   }
 
+  // Fuses grow out of their bombs, one after another, the first time the board is shown.
+  // Done with transforms only, so it stays smooth.
+  function drawIn(rows) {
+    Array.prototype.forEach.call(rows.querySelectorAll(".row"), function (row, i) {
+      var rope = row.querySelector(".rope"), spark = row.querySelector(".spark");
+      var timing = { duration: 1000, delay: Math.min(i, 12) * 70, easing: "cubic-bezier(.2, .75, .25, 1)", fill: "backwards" };
+      var length = rope.getBoundingClientRect().width;
+      rope.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], timing);
+      spark.animate([{ transform: "translateX(" + (-length) + "px)" }, { transform: "translateX(0)" }], timing);
+      row.querySelectorAll(".knot, .knot-label").forEach(function (k) {
+        k.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: timing.delay + 900, fill: "backwards" });
+      });
+    });
+  }
+
   function renderBurst(item) {
-    var b = el("button", { class: "burst", type: "button", "aria-haspopup": "dialog", "aria-expanded": "false",
+    var b = el("button", { class: "burst", type: "button",
                            "aria-label": item.title + ". " + item.blown_label + ", " + item.when + ".", html: BURST });
     b.append(el("span", {}, [el("span", { class: "t", text: item.title }),
                              el("span", { class: "s", text: item.blown_label || item.date_label })]));
@@ -320,34 +362,31 @@
     return b;
   }
 
-  // ---------------------------------------------------------------- card
+  // ---------------------------------------------------------------- details
   function section(label, kids) { return el("div", { class: "sec" }, [el("b", { text: label })].concat(kids)); }
   function list(items) { return el("ul", {}, items.map(function (t) { return el("li", { text: t }); })); }
 
-  function fillCard(item) {
-    card.textContent = "";
-    var close = el("button", { class: "close", type: "button", "aria-label": "Close", text: "×" });
-    close.addEventListener("click", function () { hideCard(true, true); });
-    card.append(close);
-    var badges = el("div", {}, [el("span", { class: "badge " + item.urgency, text: item.urgency === "blown" ? "💥 " + item.urgency_label : item.urgency_label })]);
+  function details(item, headingId) {
+    var box = el("div", { class: "details" });
+    var badges = el("div", {}, [el("span", { class: "badge " + item.urgency, text: item.urgency_label })]);
     if (item.ai_urgency && AI_BADGES[item.ai_urgency]) {
       badges.append(el("span", { class: "badge " + AI_BADGES[item.ai_urgency][0], text: AI_BADGES[item.ai_urgency][1] }));
     }
     if (item.kind === "document") badges.append(el("span", { class: "badge plain", text: "From a document" }));
-    card.append(badges);
-    card.append(el("h3", { id: "card-title", tabindex: "-1", text: item.title }));
-    card.append(el("div", { class: "when", text: item.date_label + " · " + item.when }));
-    if (item.moved) card.append(el("div", { class: "sec" }, [el("span", { class: "badge orange", text: "Moved" }),
+    box.append(badges);
+    box.append(el("h3", headingId ? { id: headingId, text: item.title } : { text: item.title }));
+    box.append(el("div", { class: "when", text: item.date_label + " · " + item.when }));
+    if (item.moved) box.append(el("div", { class: "sec" }, [el("span", { class: "badge orange", text: "Moved" }),
       "Was " + item.moved.from_label + " · " + item.moved.label]));
 
-    if (item.summary.length > 1) card.append(section("Summary", [list(item.summary)]));
-    else if (item.summary.length) card.append(section("Summary", [el("p", { text: item.summary[0] })]));
-    else if (item.kind === "document") card.append(section("Summary", [el("p", { class: "muted", text: "No AI summary yet." })]));
-    if (item.deadline_note) card.append(section("Deadline", [el("p", { text: item.deadline_note })]));
-    if (item.who) card.append(section("Who's affected", [el("p", { text: item.who })]));
-    if (item.actions.length) card.append(section("What to do", [list(item.actions)]));
-    if (item.articles.length) card.append(section("Articles", [el("p", { text: item.articles.join(", ") })]));
-    if (item.url) card.append(el("div", { class: "sec" }, [link(item.url, (item.source ? item.source + " · " : "") + "Open source ↗")]));
+    if (item.summary.length > 1) box.append(section("Summary", [list(item.summary)]));
+    else if (item.summary.length) box.append(section("Summary", [el("p", { text: item.summary[0] })]));
+    else if (item.kind === "document") box.append(section("Summary", [el("p", { class: "muted", text: "No AI summary yet." })]));
+    if (item.deadline_note) box.append(section("Deadline", [el("p", { text: item.deadline_note })]));
+    if (item.who) box.append(section("Who's affected", [el("p", { text: item.who })]));
+    if (item.actions.length) box.append(section("What to do", [list(item.actions)]));
+    if (item.articles.length) box.append(section("Articles", [el("p", { text: item.articles.join(", ") })]));
+    if (item.url) box.append(el("div", { class: "sec" }, [link(item.url, (item.source ? item.source + " · " : "") + "Open source ↗")]));
 
     if (item.kind === "milestone") {
       var lis = item.linked.map(function (d) {
@@ -357,116 +396,129 @@
         else li.append(el("div", { class: "muted", text: "No AI summary yet." }));
         return li;
       });
-      card.append(section("Related documents", lis.length ? [el("ul", { class: "linked" }, lis)]
+      box.append(section("Related documents", lis.length ? [el("ul", { class: "linked" }, lis)]
         : [el("p", { class: "muted", text: "None tracked yet." })]));
+    }
+    return box;
+  }
+
+  // Wide screens: the panel shows the last fuse you pointed at, tapped or tabbed to. Nothing on
+  // the page moves. Narrow screens: tapping a fuse opens its details right under it.
+  function show(node, item) {
+    if (wide()) {
+      if (current === item) return;
+      current = item;
+      markCurrent(node);
+      fillPanel(item);
+    } else {
+      var open = current === item;
+      app.querySelectorAll(".inline").forEach(function (x) { x.remove(); });
+      app.querySelectorAll("[aria-expanded]").forEach(function (x) { x.setAttribute("aria-expanded", "false"); });
+      markCurrent(null);
+      current = open ? null : item;
+      if (!open) {
+        markCurrent(node);
+        node.setAttribute("aria-expanded", "true");
+        node.after(el("div", { class: "inline", role: "region", "aria-label": item.title + ": details" }, [details(item)]));
+      }
     }
   }
 
-  // Below the item, unless it fits above in full and not below. The Streamlit frame grows to
-  // fit its content, so a card below is never cut off.
-  function placeCard(anchor) {
-    var margin = 8, r = anchor.getBoundingClientRect();
-    var w = card.offsetWidth, h = card.offsetHeight;
-    var track = anchor.querySelector(".track");
-    var left = (track && window.innerWidth > 640 ? track.getBoundingClientRect().left : r.left);
-    left = Math.max(margin, Math.min(left, window.innerWidth - w - margin));
-    var fitsBelow = r.bottom + 4 + h <= window.innerHeight - margin, fitsAbove = r.top - 4 - h >= margin;
-    var top = (!fitsBelow && fitsAbove) ? r.top - h - 4 : r.bottom + 4;
-    card.style.left = (left + window.scrollX) + "px";
-    card.style.top = (top + window.scrollY) + "px";
-    // Make the page tall enough to hold the card, so Streamlit's frame grows to show all of it.
-    var need = Math.ceil(top + window.scrollY + h + margin);
-    document.body.style.minHeight = need > document.body.offsetHeight ? need + "px" : "";
+  function markCurrent(node) {
+    app.querySelectorAll(".current").forEach(function (x) { x.classList.remove("current"); });
+    if (node) node.classList.add("current");
   }
 
-  function showCard(anchor, item) {
-    clearTimeout(hideTimer);
-    if (active && active !== anchor) { active.classList.remove("active"); active.setAttribute("aria-expanded", "false"); }
-    active = anchor;
-    anchor.classList.add("active");
-    anchor.setAttribute("aria-expanded", "true");
-    fillCard(item);
-    card.classList.add("open");
-    placeCard(anchor);
-  }
-
-  function hideCard(force, refocus) {
-    if (pinned && !force) return;
-    var was = active;
-    card.classList.remove("open");
-    document.body.style.minHeight = "";
-    if (active) { active.classList.remove("active"); active.setAttribute("aria-expanded", "false"); }
-    active = null; pinned = null;
-    if (refocus && was) { refocusing = true; was.focus(); refocusing = false; }
+  function fillPanel(item) {
+    if (!panel) return;
+    panel.textContent = "";
+    panel.append(el("div", { class: "hint", text: "Point at, tap or tab to a fuse to see it here." }));
+    if (item) panel.append(details(item, "panel-title"));
+    else panel.append(el("p", { class: "muted", text: "No deadline to show." }));
+    panel.classList.remove("swap");
+    void panel.offsetWidth;  // restart the fade
+    panel.classList.add("swap");
+    panel.scrollTop = 0;
   }
 
   function wire(node, item) {
-    node.addEventListener("mouseenter", function () { if (!pinned) showCard(node, item); });
-    node.addEventListener("mouseleave", function () { if (!pinned) hideTimer = setTimeout(function () { hideCard(); }, 180); });
-    node.addEventListener("focus", function () {
-      if (refocusing || pinned === node) return;
-      pinned = null;
-      showCard(node, item);
-    });
-    node.addEventListener("blur", function (e) {
-      if (!pinned && !card.contains(e.relatedTarget)) hideTimer = setTimeout(function () { hideCard(); }, 120);
-    });
-    function toggle(fromKey) {
-      if (pinned === node) { hideCard(true); return; }
-      showCard(node, item);
-      pinned = node;
-      if (fromKey) card.querySelector("h3").focus();
-    }
-    node.addEventListener("click", function (e) { e.stopPropagation(); toggle(false); });
+    node.addEventListener("mouseenter", function () { if (wide()) show(node, item); });
+    node.addEventListener("focus", function () { if (wide()) show(node, item); });
+    node.addEventListener("click", function () { show(node, item); });
     node.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(true); }
+      if (node.tagName !== "BUTTON" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); show(node, item); }
     });
+    node.dataset.id = item.id;
+    if (!wide()) node.setAttribute("aria-expanded", "false");
   }
 
-  card.addEventListener("mouseenter", function () { clearTimeout(hideTimer); });
-  card.addEventListener("mouseleave", function () { if (!pinned) hideTimer = setTimeout(function () { hideCard(); }, 180); });
-  card.addEventListener("click", function (e) { e.stopPropagation(); });
-  document.addEventListener("click", function () { hideCard(true); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && active) hideCard(true, true); });
-
   // ---------------------------------------------------------------- page
-  var blownOpen = false;
-
   function render() {
     app.textContent = "";
+    document.body.classList.toggle("wide", wide());
     var items = DATA.items.filter(matches);
     var upcoming = items.filter(function (i) { return i.urgency !== "blown"; });
     var blown = items.filter(function (i) { return i.urgency === "blown"; }).reverse();  // most recent first
     if (SMALL) upcoming = upcoming.slice(0, 5);
-    else {
-      var head = renderHeader();
-      if (head) app.append(head);
-      app.append(renderChips());
-    }
+    else app.append(renderChips());
+
+    var main = el("div", { class: "main" });
     if (!upcoming.length) {
       var none = SMALL ? "No upcoming deadlines." : blown.length ? "No upcoming deadlines match these filters."
         : "No deadlines match these filters.";
-      app.append(el("div", { class: "empty", text: none }));
+      main.append(el("div", { class: "empty", text: none }));
     }
+    var rows = null;
     if (upcoming.length) {
-      app.append(renderAxis());
-      var rows = el("div", { role: "group", "aria-label": "Upcoming deadlines, soonest first" });
+      main.append(renderAxis());
+      rows = el("div", { role: "group", "aria-label": "Upcoming deadlines, soonest first" });
       upcoming.forEach(function (i) { rows.append(renderRow(i)); });
-      app.append(rows);
+      main.append(rows);
     }
     if (!SMALL && blown.length) {
       var det = el("details", { class: "blown" });
       if (blownOpen) det.open = true;
-      det.append(el("summary", { text: "💥 Already blew (" + blown.length + ")" }));
-      det.addEventListener("toggle", function () { blownOpen = det.open; hideCard(true); });
+      var sum = el("summary", { html: BURST });
+      sum.append("Already in force (" + blown.length + ")");
+      det.append(sum);
+      det.addEventListener("toggle", function () { blownOpen = det.open; });
       var wrap = el("div", { class: "bursts" });
       blown.forEach(function (i) { wrap.append(renderBurst(i)); });
       det.append(wrap);
-      app.append(det);
+      main.append(det);
     }
+
+    var board = el("div", { class: "board" }, [main]);
+    panel = null;
+    if (wide()) {
+      panel = el("aside", { id: "panel", "aria-live": "polite", "aria-label": "Deadline details" });
+      board.append(el("div", { class: "side" }, [panel]));
+    }
+    app.append(board);
+
+    // Keep showing the same item if it is still on the board; otherwise the next deadline.
+    var shown = items.filter(function (i) { return current && i.id === current.id; })[0];
+    if (wide()) {
+      current = null;
+      var pick = shown || upcoming[0] || blown[0] || null;
+      if (pick) show(app.querySelector('[data-id="' + pick.id + '"]') || app, pick);
+      else fillPanel(null);
+    } else {
+      current = null;
+    }
+
+    if (rows && !drawn && !calm && rows.animate) drawIn(rows);
+    drawn = true;
   }
 
-  window.addEventListener("resize", function () { if (active) placeCard(active); });
+  // Switching between wide and narrow (e.g. turning a tablet) redraws the board.
+  if (wideQuery.addEventListener) wideQuery.addEventListener("change", render);
+  // Stop the animations while the board is scrolled out of view.
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) {
+      document.body.classList.toggle("paused", !entries[0].isIntersecting);
+    }).observe(app);
+  }
 
   render();
 })();

@@ -7,7 +7,7 @@ import pytest
 import streamlit as st
 from streamlit.testing.v1 import AppTest
 
-from dashboard import data
+from dashboard import data, site
 from dashboard.data import DocRow
 from database import repository as repo
 from scrapers.base import DocumentCandidate
@@ -70,11 +70,44 @@ def test_sort_puts_undated_last():
     assert [d.id for d in data.sort_newest_first(DOCS)] == [1, 2, 3]
 
 
+def test_check_is_late_allows_one_spare_day():
+    assert not data.check_is_late(NOW - timedelta(days=8), NOW)
+    assert data.check_is_late(NOW - timedelta(days=8, hours=1), NOW)
+
+
 def test_time_ago():
     assert data.time_ago(NOW - timedelta(seconds=5), NOW) == "just now"
     assert data.time_ago(NOW - timedelta(minutes=1), NOW) == "1 minute ago"
     assert data.time_ago(NOW - timedelta(hours=3), NOW) == "3 hours ago"
     assert data.time_ago(NOW - timedelta(days=2), NOW) == "2 days ago"
+
+
+# --- numbers for the charts ---------------------------------------------------
+
+def test_docs_per_month_fills_empty_months_and_skips_old_or_undated():
+    docs = [row(1, published=date(2026, 11, 1)), row(2, published=date(2026, 11, 2)),
+            row(3, published=date(2026, 9, 30)), row(4, published=date(2025, 11, 30)), row(5, published=None)]
+    months = data.docs_per_month(docs, TODAY, months=3)
+    assert months == [(date(2026, 9, 1), 1), (date(2026, 10, 1), 0), (date(2026, 11, 1), 2)]
+    assert len(data.docs_per_month(docs, TODAY)) == 12
+
+
+def test_add_months_crosses_years():
+    assert data.add_months(date(2026, 11, 1), 3) == date(2027, 2, 1)
+    assert data.add_months(date(2026, 1, 1), -1) == date(2025, 12, 1)
+
+
+def test_count_by_topic_puts_other_last():
+    docs = [row(1, categories=["gpai", "penalties"]), row(2, categories=["gpai"]), row(3, categories=[]),
+            row(4, categories=["other"]), row(5, categories=["other"]), row(6, categories=["other"])]
+    assert data.count_by_topic(docs) == [("GPAI", 2), ("Fines & enforcement", 1), ("Other", 4)]
+
+
+def test_count_by_source_and_urgency():
+    docs = [row(1), row(2), row(3, source="nist", status="seed")]
+    docs[0].risk_level = "Watch"
+    assert data.count_by_source(docs) == [("EUR-Lex", 2), ("Starting data", 1)]
+    assert data.count_by_urgency(docs) == [("Action Required", 0), ("Watch", 1), ("Informational", 0), ("none", 2)]
 
 
 # --- the whole page -------------------------------------------------------
@@ -114,26 +147,88 @@ def board_data(at):
     return json.loads(re.search(r"var DATA = (.*?);\n", html).group(1))
 
 
-# --- fuse board (home page) -------------------------------------------------
+def page_links(at):
+    """Every page link as (label, page, query string)."""
+    return [(p.proto.label, p.proto.page, p.proto.query_string) for p in at.get("page_link")]
 
-def test_fuse_board_is_the_home_page(app_db):
+
+def all_text(at):
+    return " ".join(m.value for m in at.markdown)
+
+
+# --- home page --------------------------------------------------------------
+
+def test_home_page_has_the_headline_numbers_and_fuse_board(app_db):
     at = run_app()
     assert not at.exception
-    assert at.title[0].value == "Fuse board"
-    board = board_data(at)
-    titles = {i["title"] for i in board["items"]}
+    assert at.title[0].value == site.HEADLINE
+    text = all_text(at)
+    assert "New this week" in text and "Action required" in text and "Next deadline" in text
+    titles = {i["title"] for i in board_data(at)["items"]}
     assert "High-risk AI rules apply (Annex III)" in titles  # from the timeline
-    assert board["header"]["sources"] == 0
     assert any("haven't run yet" in w.value for w in at.warning)
+    assert "Sources not checked yet" in text
 
 
-def test_fuse_board_shows_a_failing_source(app_db):
+def test_home_has_the_drawing_on_one_line(app_db):
+    art = site.hero_art()
+    assert art.startswith('<svg class="hero-art"') and "\n" not in art
+    assert art in all_text(run_app())
+
+
+def test_home_numbers_link_to_their_lists(app_db):
+    links = page_links(run_app())
+    assert ("See the list →", "documents", "urgency=Action+Required&range=Last+90+days") in links
+    assert ("See the latest →", "documents", "sort=Newest+found") in links  # nothing new this week
+
+
+def test_home_shows_a_failing_source(app_db):
     with repo.make_session(app_db) as s:
         repo.finish_run(s, repo.start_run(s, "nist"), error="RuntimeError: down")
     at = run_app()
     assert not at.exception
-    assert board_data(at)["header"]["failing"] == ["NIST"]
+    assert "Not working: <b>NIST</b>" in all_text(at)
     assert not at.warning
+
+
+def test_home_charts(app_db):
+    at = run_app()
+    assert len(at.get("vega_lite_chart")) == 3  # per month, by topic, by source
+    # No document has an AI summary yet, so the urgency chart is a note instead.
+    assert any("no ratings to show" in i.value for i in at.info)
+
+
+# --- shared parts: top menu, footer, email box --------------------------------
+
+def test_every_page_has_the_menu_and_footer(app_db):
+    for page in (None, "documents.py"):
+        at = run_app(page)
+        assert not at.exception
+        links = page_links(at)
+        assert (site.SITE_NAME, "", "") in links  # the wordmark goes home
+        assert sum(1 for label, _, _ in links if label == "All documents") == 2  # menu + footer
+        assert "Not legal advice." in all_text(at)
+        assert any(t.key == "email-footer" for t in at.text_input)
+
+
+@pytest.mark.parametrize("email, shown", [("me@example.com", "info"), ("not an email", "warning")])
+def test_signup_box_checks_the_address_but_saves_nothing(app_db, email, shown):
+    at = run_app()
+    at.text_input(key="email-home").input(email)
+    next(b for b in at.button if b.key.startswith("FormSubmitter:signup-home")).click()
+    at.run()
+    assert not at.exception
+    if shown == "info":
+        assert any("did not save your address" in i.value for i in at.info)
+    else:
+        assert any("doesn't look like an email" in w.value for w in at.warning)
+
+
+@pytest.mark.parametrize("text, ok", [("me@example.com", True), (" first.last+tag@sub.example.org ", True),
+                                      ("me@example", False), ("me example.com", False), ("@example.com", False),
+                                      ("a@b.c", False), ("x" * 250 + "@example.com", False)])
+def test_looks_like_email(text, ok):
+    assert data.looks_like_email(text) is ok
 
 
 def test_fuse_board_includes_document_deadlines(app_db):
@@ -199,6 +294,14 @@ def test_filters_can_be_set_from_the_link(app_db):
     assert next(m for m in at.multiselect if m.label == "Category").value == ["gpai"]
     assert next(b for b in at.selectbox if b.label == "Date range").value == "Last 30 days"
     assert any("No documents match" in i.value for i in at.info)  # the test document has no urgency
+
+
+def test_new_this_week_and_sort_can_be_set_from_the_link(app_db):
+    at = run_app("documents.py", {"new": "week", "sort": "Title A–Z"})
+    assert not at.exception
+    assert next(c for c in at.checkbox if c.label == "Only new this week").value is True
+    assert next(b for b in at.selectbox if b.label == "Sort by").value == "Title A–Z"
+    assert any("No documents match" in i.value for i in at.info)  # the test document is starting data
 
 
 def test_search_box_filters_the_list(app_db):

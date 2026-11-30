@@ -5,7 +5,7 @@
 **Live dashboard:** https://gov-regulationtracker.streamlit.app/
 · **Updates itself every Monday**, no computer of yours needs to be on.
 
-![The fuse board: every deadline is a bomb with a lit fuse. The red one is 11 days out, and its summary card is open](docs/images/home.png)
+![The Home page: a headline, email box and drawing of a lit bomb, three big numbers, and the fuse board, where every deadline is a bomb with a lit fuse. The most urgent one is 3 days out, and its details are in the panel on the right](docs/images/home.png)
 
 ## Why this exists
 
@@ -39,17 +39,25 @@ The database starts with **14 hand-checked documents** (the AI Act, the GPAI Cod
 
 ## The dashboard
 
-**Fuse board** (home page): every deadline is a **bomb with a lit fuse**. The fuse is the time left, on a log scale capped at 3 years, so a deadline 2 weeks out and one 2 years out both read clearly.
+The look is calm and plain, like Our World in Data: white, lots of space, serif headings, one deep blue. Red, orange and green are only used for urgency. The design decisions are in [docs/design_brief.md](docs/design_brief.md).
 
-- 🔴 **Within 30 days**: a red fuse with a fast, bright spark. 🟠 **Within 90 days**: orange. Later: gray-blue, with a slow spark.
-- **Hover, tap or tab to a fuse** for its card: the date, days left, a plain-English summary, who's affected, what to do, the urgency, the articles, the source, and (for a law's milestones) the related documents with their AI summaries.
-- **Moved deadlines get a spliced fuse.** A knot marks the old date, labeled e.g. "Extended +16 months by Reg. 2026/1744" (the EU's Digital Omnibus).
-- **Documents with a deadline join the board.** If a document's AI summary has a key deadline still ahead, it gets its own fuse, marked "from a document".
-- **Deadlines that have passed are exploded bombs**, in a collapsible "Already blew" row: "In force since Aug 2, 2025".
-- A header strip shows when the sources were last checked, what's new this week, what needs action, and a health dot that turns red and names any failing source.
-- Filter chips for EU / US / US states and for categories (GPAI, high-risk, banned uses, and more). It works in light and dark mode, on phones (fuses stack under their titles and a tap opens the card), with the keyboard, and with reduced motion (no spark animation).
+**Home:**
 
-**All documents:** the next 5 deadlines as a compact fuse strip, then every document in the database with its source (EUR-Lex, EU AI Office, NIST, Federal Register, a watched page, or the starting data), framework, categories, published and found dates, urgency, and a "Really new" marker. Open **Full AI summary** for the details. Filter by framework, category (GPAI, high-risk, banned uses, fines and enforcement, and more), website, urgency, date range and search, and sort by date, urgency or title. Filters can be set in the link, so a view can be shared: `/documents?category=gpai&urgency=Action Required&range=All time`. The website status table is at the bottom.
+- A headline, one line on what the site is, the weekly email box, and a drawing of a lit bomb next to a law and a calendar page. Sign-up isn't open yet, so the box checks the address and saves nothing.
+- **Three big numbers:** new this week, action required, and the next deadline. Each one links to its list. Under them, a health line says when the sources were last checked, and names any source that is failing.
+- **The fuse board:** every deadline is a **bomb with a lit fuse**. The fuse is the time left, on a log scale capped at 3 years, so a deadline 2 weeks out and one 2 years out both read clearly.
+  - Red: within 30 days. Orange: within 90 days. Green: later.
+  - Fuses grow out of their bombs when the page loads. A glow runs along each fuse, and urgent bombs glow and shake gently. With reduced motion turned on, nothing moves.
+  - **Point at, tap or tab to a fuse** and its details show in a panel beside the board, so nothing on the page moves (on phones, they open right under the fuse): the date, days left, a plain-English summary, who's affected, what to do, the urgency, the articles, the source, and (for a law's milestones) the related documents with their AI summaries.
+  - **Moved deadlines get a spliced fuse.** A splice marks the old date, labeled e.g. "Extended +16 months by Reg. 2026/1744" (the EU's Digital Omnibus).
+  - **Documents with a deadline join the board.** If a document's AI summary has a key deadline still ahead, it gets its own fuse, marked "From a document".
+  - **Deadlines that have passed are exploded bombs**, in a collapsible "Already in force" list: "In force since Aug 2, 2025".
+  - Filter chips for EU / US / US states and for categories (GPAI, high-risk, banned uses, and more). It works on phones (fuses stack under their titles and a tap opens the card) and with the keyboard.
+- **Charts:** new documents each month, and documents by topic, by source and by AI urgency.
+
+Every page has the same top menu and a footer with the email box, the sources, and a "not legal advice" note.
+
+**All documents:** the next 5 deadlines as a compact fuse strip, then every document in the database with its source (EUR-Lex, EU AI Office, NIST, Federal Register, a watched page, or the starting data), framework, categories, published and found dates, urgency, and a "Really new" marker. Open **Full AI summary** for the details. Filter by framework, category (GPAI, high-risk, banned uses, fines and enforcement, and more), website, urgency, date range and search, and sort by date, urgency or title. Filters can be set in the link, so a view can be shared: `/documents?category=gpai&urgency=Action Required&range=All time`. `?new=week` shows only this week's new documents, and `?sort=Newest found` picks the order. The website status table is at the bottom.
 
 ![The All documents page, filtered to high-risk documents, with the next 5 deadlines on top](docs/images/documents.png)
 
@@ -86,7 +94,7 @@ flowchart LR
     E --> W[Page watcher<br/>+ change summary]
     S & W --> DB[(SQLite database<br/>documents · page fingerprints · scrape log)]
     DB <--> AI[AI summaries<br/>Claude Sonnet 5.5]
-    DB --> UI[Streamlit dashboard<br/>Fuse board · All documents]
+    DB --> UI[Streamlit dashboard<br/>Home + fuse board · All documents]
     DB --> M[Weekly email]
 ```
 
@@ -202,10 +210,11 @@ scrapers/      one file per source, plus shared tools (polite HTTP client, RSS r
 processors/    AI summaries (summarizer.py), full text (fulltext.py), tagging, change summaries
 notifications/ the update email (email_digest.py)
 database/      the 3 tables and the helper functions everything uses
-dashboard/     the Streamlit app: the Fuse board and All documents pages, data loading, and the fuse view (fuse.py + static/fuse.html)
+dashboard/     the Streamlit app: the Home and All documents pages, the shared menu and footer (site.py + static/site.css),
+               data loading, charts, and the fuse view (fuse.py + static/fuse.html)
 data/          the timeline, the starting documents, and the list of watched pages
-tests/         130 automated tests, using saved copies of real responses, a fake AI and a fake mail server
-docs/          build notes, the fact check, and the AI Act summary
+tests/         154 automated tests, using saved copies of real responses, a fake AI and a fake mail server
+docs/          build notes, the fact check, the AI Act summary, and the design brief
 main.py        the commands above
 .github/       the weekly GitHub Actions job
 ```
@@ -216,7 +225,7 @@ main.py        the commands above
 pytest
 ```
 
-The tests run offline, against saved copies of real responses from each source. They cover the parsers, the AI filters, de-duplication, change detection, the "really new" logic, the scrape log, the summarizer and its money safety rails (with a fake AI, so tests never spend credit), the update email (with a fake mail server), the weekly job and its `--yes` flag, the fuse board's data (log-scale fuse length, urgency buckets, exploded and moved deadlines, document deadlines), and both dashboard pages end to end.
+The tests run offline, against saved copies of real responses from each source. They cover the parsers, the AI filters, de-duplication, change detection, the "really new" logic, the scrape log, the summarizer and its money safety rails (with a fake AI, so tests never spend credit), the update email (with a fake mail server), the weekly job and its `--yes` flag, the fuse board's data (log-scale fuse length, urgency buckets, exploded and moved deadlines, document deadlines), the chart numbers, the email box (it checks the address and saves nothing), and both dashboard pages end to end.
 
 ## Design choices
 

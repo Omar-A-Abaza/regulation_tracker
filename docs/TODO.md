@@ -46,17 +46,17 @@ The site looks plain. The design is now decided. All the details are in [design_
 
 Follow [design_brief.md](design_brief.md).
 
-- [ ] Answer the open questions in the brief (colors, fonts, site name, what Streamlit allows)
-- [ ] Redo the home page first. It is the first thing people see.
-- [ ] Make the fuse board better (illustrated bombs, animation)
-- [ ] Add the charts
-- [ ] Build the timeline page
+- [x] Answer the open questions in the brief (colors, fonts, site name, what Streamlit allows)
+- [x] Redo the home page first. It is the first thing people see.
+- [x] Make the fuse board better (illustrated bombs, animation)
+- [x] Add the charts
+- [x] Add the top menu, and the footer with the email box on every page (the box is looks only, until section 2 is done)
+- [ ] Build the timeline page. Then point Home's "Next deadline" link at it.
 - [ ] Redo the All documents page (search, filters, cards, table)
 - [ ] Build the About / Method page, with a clear "not legal advice" note
-- [ ] Add the email box to the footer of every page (looks only, until section 2 is done)
-- [ ] Check it on a phone
-- [ ] Keep the 130 tests passing. Add tests for the new pages.
-- [ ] Take new screenshots for `docs/images/` and the README
+- [ ] Check every page on a phone (Home is done)
+- [ ] Keep the tests passing (154 now). Add tests for each new page.
+- [ ] Take new screenshots for `docs/images/` and the README (Home is done)
 
 ### Sites to get ideas from
 
@@ -94,7 +94,6 @@ Only a plan. Not built now. Start only after Track 1 is done.
 - **Why:** full control of the design, a real sign-up flow, and a stronger portfolio piece.
 - **Keep the Streamlit site live** as the fallback until the new site is done.
 - **Time:** about 5 to 8 days.
-- **Model:** Claude Fable 5.2 for the plan. Sonnet 5.5 is enough for routine parts (API endpoints, tests).
 
 Steps:
 - [ ] Write the full build plan
