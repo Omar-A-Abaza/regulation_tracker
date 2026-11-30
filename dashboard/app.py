@@ -31,10 +31,17 @@ def load_secrets() -> None:
 
 load_secrets()
 
-st.set_page_config(page_title="AI Regulation Tracker", page_icon="⚖️", layout="wide")
+from dashboard import site  # noqa: E402
 
-pages = [
-    st.Page("fuse_board.py", title="Fuse board", icon="💣", default=True),
-    st.Page("documents.py", title="All documents", icon="📄", url_path="documents"),
-]
-st.navigation(pages).run()
+st.set_page_config(page_title=site.SITE_NAME, page_icon="⚖️", layout="wide")
+site.load_css()
+
+# The titles are what the browser tab shows; the top menu has its own short labels.
+pages = {
+    "home": st.Page("home.py", title=site.SITE_NAME, default=True),
+    "documents": st.Page("documents.py", title=f"All documents · {site.SITE_NAME}", url_path="documents"),
+}
+page = st.navigation(list(pages.values()), position="hidden")
+site.top_menu(pages)
+page.run()
+site.footer(pages)

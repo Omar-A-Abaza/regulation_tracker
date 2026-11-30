@@ -1,0 +1,86 @@
+<svg class="hero-art" viewBox="0 0 480 380" role="img" aria-label="A cartoon bomb with a lit fuse, next to a law and a calendar page showing a deadline" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="ha-dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.3" fill="#c5d0de"/>
+    </pattern>
+    <radialGradient id="ha-fade" cx="55%" cy="50%" r="55%">
+      <stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset=".7" stop-color="#fff" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="ha-mask"><rect width="480" height="380" fill="url(#ha-fade)"/></mask>
+    <radialGradient id="ha-body" cx="34%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#76809a"/><stop offset=".4" stop-color="#2c3343"/><stop offset="1" stop-color="#0d1017"/>
+    </radialGradient>
+    <linearGradient id="ha-cap" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5c6577"/><stop offset=".45" stop-color="#d3d9e2"/><stop offset="1" stop-color="#6f788a"/>
+    </linearGradient>
+    <radialGradient id="ha-halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#fff3c4" stop-opacity=".95"/><stop offset=".35" stop-color="#ffc24d" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ff8a1f" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- background: soft dots that fade out at the edges -->
+  <rect width="480" height="380" fill="url(#ha-dots)" mask="url(#ha-mask)"/>
+  <circle cx="262" cy="200" r="150" fill="#e9eff8"/>
+
+  <!-- a law, with its title bar and a section sign -->
+  <g class="paper paper-a">
+    <g transform="rotate(7 330 175)">
+      <rect x="268" y="92" width="124" height="160" rx="9" fill="#fff" stroke="#cfd7e2" stroke-width="2"/>
+      <rect x="286" y="112" width="58" height="9" rx="4.5" fill="#1b3a6b"/>
+      <rect x="286" y="134" width="88" height="6" rx="3" fill="#dfe5ed"/>
+      <rect x="286" y="148" width="80" height="6" rx="3" fill="#dfe5ed"/>
+      <rect x="286" y="162" width="88" height="6" rx="3" fill="#dfe5ed"/>
+      <rect x="286" y="176" width="62" height="6" rx="3" fill="#dfe5ed"/>
+      <rect x="286" y="190" width="84" height="6" rx="3" fill="#dfe5ed"/>
+      <text x="356" y="236" font-family="Source Serif, Georgia, serif" font-size="34" font-weight="600" fill="#1b3a6b" opacity=".85">§</text>
+    </g>
+  </g>
+
+  <!-- a calendar page: the deadline -->
+  <g class="paper paper-b">
+    <g transform="rotate(-6 398 262)">
+      <rect x="346" y="204" width="106" height="116" rx="10" fill="#fff" stroke="#cfd7e2" stroke-width="2"/>
+      <path d="M346 214 a10 10 0 0 1 10 -10 h86 a10 10 0 0 1 10 10 v20 h-106z" fill="#c0392b"/>
+      <circle cx="372" cy="204" r="4.5" fill="#fff" stroke="#8f2a20" stroke-width="2"/>
+      <circle cx="426" cy="204" r="4.5" fill="#fff" stroke="#8f2a20" stroke-width="2"/>
+      <text x="399" y="230" text-anchor="middle" font-family="Source Sans, system-ui, sans-serif" font-size="14" font-weight="700" letter-spacing="2" fill="#fff">AUG</text>
+      <text x="399" y="296" text-anchor="middle" font-family="Source Serif, Georgia, serif" font-size="54" font-weight="600" fill="#1c2230">2</text>
+    </g>
+  </g>
+
+  <!-- the bomb -->
+  <ellipse cx="168" cy="346" rx="86" ry="11" fill="#1c2230" opacity=".12"/>
+  <g class="bomb-body">
+    <circle cx="168" cy="250" r="94" fill="url(#ha-body)" stroke="#0b0d12" stroke-width="3.5"/>
+    <path d="M100 300 A84 84 0 0 0 230 318" fill="none" stroke="#9aa6bd" stroke-width="5" stroke-linecap="round" opacity=".35"/>
+    <ellipse cx="128" cy="200" rx="30" ry="17" fill="#fff" opacity=".5" transform="rotate(-38 128 200)"/>
+    <circle cx="106" cy="232" r="7" fill="#fff" opacity=".38"/>
+    <!-- the metal cap, tilted toward the fuse -->
+    <g transform="rotate(42 236 182)">
+      <rect x="214" y="160" width="44" height="40" rx="7" fill="url(#ha-cap)" stroke="#0b0d12" stroke-width="3.2"/>
+      <rect x="214" y="168" width="44" height="5" fill="#3d4454" opacity=".35"/>
+      <rect x="214" y="186" width="44" height="5" fill="#3d4454" opacity=".35"/>
+    </g>
+  </g>
+
+  <!-- the fuse: a twisted rope curling up to the spark -->
+  <path id="ha-fuse" d="M250 168 C 278 140, 262 104, 292 84 S 352 74, 372 48" fill="none" stroke="#7d5a2e" stroke-width="11" stroke-linecap="round"/>
+  <path d="M250 168 C 278 140, 262 104, 292 84 S 352 74, 372 48" fill="none" stroke="#c99c5e" stroke-width="8" stroke-linecap="round"/>
+  <path d="M250 168 C 278 140, 262 104, 292 84 S 352 74, 372 48" fill="none" stroke="#9f7440" stroke-width="8" stroke-dasharray="3 5"/>
+  <path class="burn" d="M250 168 C 278 140, 262 104, 292 84 S 352 74, 372 48" pathLength="100" fill="none" stroke="#ffcc66" stroke-width="7" stroke-linecap="round" stroke-dasharray="5 95" opacity=".9"/>
+
+  <!-- the spark -->
+  <g class="spark" transform="translate(374 46)">
+    <circle class="halo" r="34" fill="url(#ha-halo)"/>
+    <g class="star">
+      <path d="M0 -26 L5 -5 L26 0 L5 5 L0 26 L-5 5 L-26 0 L-5 -5Z" fill="#ffcf3d"/>
+      <path d="M-17 -17 L0 -4 L17 -17 L4 0 L17 17 L0 4 L-17 17 L-4 0Z" fill="#ff8f1f"/>
+      <circle r="7" fill="#fffbe6"/>
+    </g>
+    <circle class="ember e1" r="3" fill="#ffc53d"/>
+    <circle class="ember e2" r="2.5" fill="#ff8a1f"/>
+    <circle class="ember e3" r="2" fill="#ffd970"/>
+  </g>
+</svg>

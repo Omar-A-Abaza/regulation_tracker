@@ -120,6 +120,12 @@ def test_documents_with_a_future_deadline_become_fuses():
     assert item["actions"] == ["Do a thing."] and item["deadline_note"] == "Something is due."
 
 
+def test_a_document_deadline_on_a_milestone_day_is_not_shown_twice():
+    docs = [doc(1, deadline="2026-12-02"), doc(2, deadline="2026-12-02", framework="us_federal")]
+    items = [i for i in fuse.build_items(MILESTONES, docs, TODAY) if i["kind"] == "document"]
+    assert [i["id"] for i in items] == ["d-2"]  # the EU one matches the "New bans" milestone
+
+
 def test_a_deadline_today_still_counts():
     items = fuse.build_items([], [doc(1, deadline=TODAY.isoformat())], TODAY)
     assert items[0]["urgency"] == "red" and items[0]["when"] == "Today"
@@ -163,17 +169,29 @@ def payload(html):
 
 def test_render_embeds_the_items_safely():
     items = fuse.build_items(MILESTONES, [doc(1, deadline="2027-01-05", title="Evil </script><b>x</b>")], TODAY)
-    html = fuse.render(items, head=fuse.header([], [], NOW, TODAY), theme="dark")
+    html = fuse.render(items)
     assert "</script><b>" not in html
-    assert 'data-theme="dark"' in html
     data_out = payload(html)
     assert data_out["mode"] == "full" and len(data_out["items"]) == len(items)
     assert any(i["title"] == "Evil </script><b>x</b>" for i in data_out["items"])
     assert [t["label"] for t in data_out["ticks"]] == list(fuse.TICKS)
 
 
-def test_unknown_theme_follows_the_computer():
-    assert 'data-theme="auto"' in fuse.render([], theme=None)
+def test_render_uses_the_page_fonts():
+    html = fuse.render([], fonts={"serif": "static/media/Serif.abc.woff2", "sans": "static/media/Sans.abc.woff2"})
+    assert 'font-family: "Site Serif"; src: url("static/media/Serif.abc.woff2")' in html
+    assert 'font-family: "Site Sans"; src: url("static/media/Sans.abc.woff2")' in html
+
+
+def test_font_css_skips_odd_urls():
+    assert fuse.font_css(None) == ""
+    assert fuse.font_css({"serif": 'x.woff2"); } body { color: red', "sans": "javascript:x"}) == ""
+
+
+def test_the_board_respects_reduced_motion():
+    html = fuse.render([])
+    assert "@media (prefers-reduced-motion: reduce)" in html
+    assert 'matchMedia("(prefers-reduced-motion: reduce)")' in html  # no draw-in either
 
 
 def test_frame_height_grows_with_the_items():

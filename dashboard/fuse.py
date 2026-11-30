@@ -5,6 +5,7 @@ Streamlit, so it's easy to test) and fills in the HTML template in static/fuse.h
 """
 import json
 import math
+import re
 from datetime import date, datetime
 from pathlib import Path
 
@@ -154,11 +155,14 @@ def document_item(doc: data.DocRow, when: date, today: date) -> dict:
 
 
 def build_items(milestones: list[dict], docs: list[data.DocRow], today: date) -> list[dict]:
-    """Every milestone, plus documents whose AI summary has a deadline still ahead. Soonest first."""
+    """Every milestone, plus documents whose AI summary has a deadline still ahead. Soonest first.
+    A document deadline on the same day as a milestone for the same law is left out: the
+    milestone already shows it, and lists the document under "Related documents"."""
     items = [milestone_item(m, docs, today) for m in milestones]
+    taken = {(m["date"], m["framework"]) for m in milestones}
     for doc in docs:
         when = document_deadline(doc)
-        if when and when >= today:
+        if when and when >= today and (when, doc.framework) not in taken:
             items.append(document_item(doc, when, today))
     return sorted(items, key=lambda i: (i["date"], i["kind"] != "milestone", i["title"]))
 
@@ -195,9 +199,26 @@ def to_json(payload: dict) -> str:
     return json.dumps(payload, ensure_ascii=True).replace("</", "<\\/")
 
 
-def render(items: list[dict], *, head: dict | None = None, mode: str = "full", theme: str | None = None) -> str:
-    payload = {"items": items, "header": head, "mode": mode, "ticks": ticks(),
+FONT_FAMILIES = {"serif": "Site Serif", "sans": "Site Sans"}
+SAFE_FONT_URL = re.compile(r"^[A-Za-z0-9/_.-]+\.woff2$")
+
+
+def font_css(urls: dict[str, str] | None) -> str:
+    """@font-face rules so the board uses the same fonts as the page. `urls` maps "serif" and
+    "sans" to font files the app already serves. Anything odd is skipped (the board then uses
+    system fonts)."""
+    rules = []
+    for key, family in FONT_FAMILIES.items():
+        url = (urls or {}).get(key, "")
+        if SAFE_FONT_URL.match(url):
+            rules.append(f'@font-face {{ font-family: "{family}"; src: url("{url}") format("woff2"); '
+                         f"font-weight: 200 900; font-style: normal; font-display: swap; }}")
+    return "\n  ".join(rules)
+
+
+def render(items: list[dict], *, mode: str = "full", fonts: dict[str, str] | None = None) -> str:
+    payload = {"items": items, "mode": mode, "ticks": ticks(),
                "regions": REGIONS, "categories": {k: v for k, v in data.CATEGORIES.items() if k != "other"}}
     html = TEMPLATE.read_text()
-    html = html.replace("__THEME__", theme if theme in ("light", "dark") else "auto")
+    html = html.replace("/*__FONTS__*/", font_css(fonts))
     return html.replace("/*__DATA__*/null", to_json(payload))

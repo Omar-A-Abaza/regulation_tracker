@@ -1,5 +1,6 @@
 """Helpers shared by the dashboard pages: cached data loading and safe Markdown."""
 import re
+from pathlib import Path
 
 import streamlit as st
 import streamlit.components.v1 as components
@@ -44,6 +45,20 @@ def reload_button() -> None:
     if st.button("Reload data", help="Pages re-read the database every 5 minutes. Click to do it now."):
         st.cache_data.clear()
         st.rerun()
+
+
+@st.cache_resource
+def font_urls() -> dict[str, str]:
+    """Where the app already serves its serif and sans-serif fonts (Streamlit ships them), so the
+    fuse board's frame can use the same files. The URLs are relative, so they also work when the
+    app runs under a sub-path (as on Streamlit Community Cloud)."""
+    media = Path(st.__file__).parent / "static" / "static" / "media"
+    found = {}
+    for key, pattern in (("serif", "SourceSerifVariable-Roman*.woff2"), ("sans", "SourceSansVF-Upright*.woff2")):
+        match = next(iter(sorted(media.glob(pattern))), None)
+        if match:
+            found[key] = f"static/media/{match.name}"
+    return found
 
 
 def show_html(html: str, fallback_height: int) -> None:

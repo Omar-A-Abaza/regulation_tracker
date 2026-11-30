@@ -2,6 +2,7 @@
 
 No Streamlit in this file, so it's easy to test.
 """
+import re
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -145,6 +146,14 @@ def new_this_week(docs: list[DocRow], now: datetime, days: int = 7) -> list[DocR
     return [d for d in docs if d.is_new and d.date_detected >= since]
 
 
+CHECK_EVERY_DAYS = 7  # the weekly job runs every Monday
+
+
+def check_is_late(last_checked: datetime, now: datetime) -> bool:
+    """True when the sources should have been checked again by now (one spare day for delays)."""
+    return now - last_checked > timedelta(days=CHECK_EVERY_DAYS + 1)
+
+
 def load_health(engine: Engine) -> list[SourceHealth]:
     with repo.make_session(engine) as session:
         runs = repo.last_runs(session)
@@ -177,3 +186,63 @@ def time_ago(then: datetime, now: datetime) -> str:
 
 def nice_date(d: date) -> str:
     return f"{d:%b} {d.day}, {d.year}"
+
+
+# --- numbers for the charts ------------------------------------------------
+
+def month_start(d: date) -> date:
+    return d.replace(day=1)
+
+
+def add_months(d: date, months: int) -> date:
+    total = d.year * 12 + d.month - 1 + months
+    return date(total // 12, total % 12 + 1, 1)
+
+
+def docs_per_month(docs: list[DocRow], today: date, months: int = 12) -> list[tuple[date, int]]:
+    """Documents published in each of the last `months` months (this month included), oldest first.
+    Months with no documents count as 0. Undated documents are left out."""
+    first = add_months(month_start(today), -(months - 1))
+    counts = {add_months(first, i): 0 for i in range(months)}
+    for doc in docs:
+        if doc.date_published and first <= doc.date_published <= today:
+            counts[month_start(doc.date_published)] += 1
+    return list(counts.items())
+
+
+def count_by_topic(docs: list[DocRow]) -> list[tuple[str, int]]:
+    """How many documents touch each topic, biggest first and "Other" last. A document can have more
+    than one topic."""
+    other = CATEGORIES["other"]
+    counts = {label: 0 for label in CATEGORIES.values()}
+    for doc in docs:
+        for label in {CATEGORIES.get(c, other) for c in doc.categories} or {other}:
+            counts[label] += 1
+    return sorted(((k, v) for k, v in counts.items() if v), key=lambda kv: (kv[0] == other, -kv[1], kv[0]))
+
+
+def count_by_source(docs: list[DocRow]) -> list[tuple[str, int]]:
+    counts: dict[str, int] = {}
+    for doc in docs:
+        label = source_label(doc)
+        counts[label] = counts.get(label, 0) + 1
+    return sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
+
+
+def count_by_urgency(docs: list[DocRow]) -> list[tuple[str, int]]:
+    """Documents per AI urgency level, in the order of RISK_LEVELS ("none" = not summarized yet)."""
+    counts = {level: 0 for level in RISK_LEVELS}
+    for doc in docs:
+        counts[doc.risk_level if doc.risk_level in counts else "none"] += 1
+    return list(counts.items())
+
+
+# --- email sign-up -------------------------------------------------------------
+
+EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$")
+
+
+def looks_like_email(text: str) -> bool:
+    """A light check that catches typos. The confirmation email (double opt-in) is the real check."""
+    text = text.strip()
+    return len(text) <= 254 and bool(EMAIL_PATTERN.match(text))

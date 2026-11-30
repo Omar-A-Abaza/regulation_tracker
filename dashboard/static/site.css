@@ -1,0 +1,155 @@
+/* The site's look, on top of the theme in .streamlit/config.toml.
+   Calm and plain: white, lots of space, serif headings, one deep blue. */
+:root {
+  --ink: #1c2230;
+  --muted: #5d6677;
+  --faint: #8a93a3;
+  --line: #e1e5eb;
+  --wash: #f6f7f9;
+  --blue: #1b3a6b;
+  --blue-dark: #122a50;
+  --blue-tint: #edf2f9;
+  --red: #c0392b;
+  --orange: #b35a08;
+  --green: #2e7d4f;
+  /* Streamlit ships these two fonts under these names (theme: font / headingFont). */
+  --serif: "Source Serif", Georgia, serif;
+}
+
+/* ---- page width and Streamlit's own bits */
+[data-testid="stMainBlockContainer"] { max-width: 1160px; padding-top: 1rem; padding-bottom: 0; }
+[data-testid="stMainMenu"], [data-testid="stDecoration"], [data-testid="stStatusWidget"],
+[data-testid="stAppDeployButton"] { display: none !important; }
+/* Streamlit's header bar is invisible but sits on top of the page, so it caught clicks meant
+   for our top menu. Let clicks pass through it, except on its own buttons (on phones, one of
+   them opens the filters). */
+[data-testid="stHeader"] { background: transparent; }
+[data-testid="stHeader"], [data-testid="stHeader"] * { pointer-events: none !important; }
+[data-testid="stHeader"] button, [data-testid="stHeader"] a { pointer-events: auto !important; }
+
+/* ---- top menu: big, easy targets */
+.st-key-topbar { border-bottom: 1px solid var(--line); padding: .35rem 0 .7rem; }
+.st-key-topbar a[data-testid="stPageLink-NavLink"] { padding: .55rem .95rem; border-radius: 8px; }
+.st-key-topbar a[data-testid="stPageLink-NavLink"]:hover { background: var(--wash); }
+.st-key-wordmark a[data-testid="stPageLink-NavLink"] { padding-left: 0; }
+.st-key-wordmark a[data-testid="stPageLink-NavLink"], .st-key-wordmark a[data-testid="stPageLink-NavLink"]:hover,
+.st-key-footer a[data-testid="stPageLink-NavLink"] { background: transparent !important; }
+.st-key-wordmark p { font-family: var(--serif); font-size: 1.35rem;
+  font-weight: 700; color: var(--blue); letter-spacing: -.005em; }
+.st-key-menu p { font-size: 1rem; color: #3a4252; }
+
+/* ---- top section */
+/* A pale blue band behind the top section, the full width of the window. border-image paints
+   outside the box without making the page scroll sideways. */
+.st-key-hero { padding: 2.5rem 0 2.25rem; gap: .6rem; margin-top: -1rem;
+  border-image: linear-gradient(180deg, #f2f6fb 0%, #f7f9fc 55%, #ffffff 100%) fill 0 / / 0 100vmax; }
+.st-key-hero-art svg { display: block; width: 100%; max-width: 500px; height: auto; margin: 0 auto; }
+
+/* The drawing moves a little: the spark flickers, embers rise, a glow runs down the fuse,
+   and the papers float. All of it stops for people who turn off motion. */
+.hero-art .star { transform-box: fill-box; transform-origin: center; animation: ha-twinkle .5s ease-in-out infinite alternate; }
+.hero-art .halo { transform-box: fill-box; transform-origin: center; animation: ha-flicker .5s ease-in-out infinite alternate; }
+.hero-art .ember { animation: ha-ember 1.2s linear infinite; }
+.hero-art .e2 { animation-delay: -.4s; --dx: -16px; }
+.hero-art .e3 { animation-delay: -.8s; --dx: 10px; }
+.hero-art .burn { animation: ha-burn 3s linear infinite; }
+.hero-art .paper-a { animation: ha-float 7s ease-in-out infinite; }
+.hero-art .paper-b { animation: ha-float 6s ease-in-out -2s infinite; }
+@keyframes ha-twinkle { from { transform: rotate(-10deg) scale(.88); } to { transform: rotate(12deg) scale(1.08); } }
+@keyframes ha-flicker { from { transform: scale(.85); opacity: .75; } to { transform: scale(1.12); opacity: 1; } }
+@keyframes ha-ember { from { transform: translate(0, 0); opacity: 1; } to { transform: translate(var(--dx, 14px), -34px); opacity: 0; } }
+@keyframes ha-burn { 0% { stroke-dashoffset: -95; opacity: 0; } 10% { opacity: .9; } 90% { opacity: .9; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes ha-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) {
+  .hero-art * { animation: none !important; }
+  .hero-art .ember, .hero-art .burn { display: none; }
+}
+.st-key-hero h1 { font-size: 3.2rem; line-height: 1.1; letter-spacing: -.015em; text-wrap: balance; }
+.eyebrow { margin: 0 0 1rem; text-transform: uppercase; letter-spacing: .1em; font-size: .78rem; font-weight: 700; color: var(--blue); }
+[data-testid="stMarkdownContainer"] p.lede { margin: 0 0 1.5rem; font-size: 1.25rem; line-height: 1.55; color: #3a4252;
+  max-width: 660px; }
+.st-key-signup-row-home { max-width: 560px; }
+.st-key-hero [data-testid="stCaptionContainer"] { margin-top: -.25rem; }
+
+/* ---- buttons: small Stripe-like polish */
+button[data-testid="stBaseButton-primaryFormSubmit"], button[data-testid="stBaseButton-primary"] {
+  background: var(--blue); border-color: var(--blue); font-weight: 600; white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(18, 42, 80, .2); transition: background .15s, box-shadow .15s, transform .15s; }
+button[data-testid="stBaseButton-primaryFormSubmit"]:hover, button[data-testid="stBaseButton-primary"]:hover {
+  background: var(--blue-dark); border-color: var(--blue-dark); box-shadow: 0 4px 12px rgba(18, 42, 80, .22);
+  transform: translateY(-1px); }
+
+/* ---- the three big numbers */
+[class*="st-key-stat-"] { padding: 1.3rem 1.4rem 1rem; border-radius: 12px; gap: .35rem;
+  transition: box-shadow .2s, border-color .2s; }
+[class*="st-key-stat-"]:hover { box-shadow: 0 6px 22px rgba(20, 28, 45, .08); border-color: #d3d9e2; }
+.stat-label { text-transform: uppercase; letter-spacing: .09em; font-size: .78rem; font-weight: 700; color: var(--muted); }
+.stat-value { font-family: var(--serif); font-size: 3.1rem; font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1.1; color: var(--ink); margin: .3rem 0 .2rem; }
+.stat-value.red { color: var(--red); }
+.stat-value.orange { color: var(--orange); }
+.stat-value.later { color: var(--green); }
+.stat-note { color: var(--muted); font-size: .98rem; line-height: 1.4; min-height: 2.8em; margin-bottom: 1.4rem;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+[class*="st-key-stat-"] a[data-testid="stPageLink-NavLink"] { padding: 0; }
+[class*="st-key-stat-"] a[data-testid="stPageLink-NavLink"] p, .stat-link { color: var(--blue); font-weight: 600; font-size: .98rem; }
+[class*="st-key-stat-"] a[data-testid="stPageLink-NavLink"]:hover { background: transparent; }
+[class*="st-key-stat-"]:hover a[data-testid="stPageLink-NavLink"] p, [class*="st-key-stat-"]:hover .stat-link { text-decoration: underline; }
+[data-testid="stMarkdownContainer"] a.stat-link { text-decoration: none; }
+/* The whole box is the link: the link's ::after stretches over the box. */
+[class*="st-key-stat-"] { position: relative; cursor: pointer; }
+[class*="st-key-stat-"] [data-testid="stElementContainer"], [class*="st-key-stat-"] [data-testid="stMarkdown"],
+[class*="st-key-stat-"] [data-testid="stMarkdownContainer"], [class*="st-key-stat-"] [data-testid="stPageLink"] { position: static; }
+[class*="st-key-stat-"] a[data-testid="stPageLink-NavLink"]::after, [class*="st-key-stat-"] a.stat-link::after {
+  content: ""; position: absolute; inset: 0; border-radius: 12px; z-index: 1; }
+[data-testid="stMarkdownContainer"] p.status-line { color: var(--muted); font-size: .95rem; margin: .2rem 0 1rem; }
+.status-line b { color: var(--ink); font-weight: 600; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
+.dot.ok { background: var(--green); }
+.dot.bad { background: var(--red); }
+.dot.late { background: var(--orange); }
+
+/* ---- sections */
+[data-testid="stMainBlockContainer"] h2 { margin-top: 2.6rem; padding-top: 1.6rem; border-top: 1px solid var(--line); }
+[data-testid="stMarkdownContainer"] p.section-lede { color: var(--muted); font-size: 1.08rem; line-height: 1.5;
+  max-width: 760px; margin: 0 0 1.4rem; }
+
+/* ---- charts: a thin rule on top, a plain title and a grey line under it */
+[class*="st-key-chart-"] { border-top: 2px solid var(--ink); padding-top: .8rem; margin-top: .6rem; gap: .2rem; }
+[class*="st-key-chart-"] h3 { font-size: 1.2rem; }
+[class*="st-key-chart-"] [data-testid="stCaptionContainer"] p { font-size: .95rem; }
+
+/* ---- footer: a light grey band the full width of the window */
+.st-key-footer { margin-top: 4.5rem; padding: 2.6rem 0 1.4rem; background: var(--wash);
+  box-shadow: 0 0 0 100vmax var(--wash); clip-path: inset(0 -100vmax -100vmax); }
+.foot-name { font-family: var(--serif); font-size: 1.3rem; font-weight: 700; color: var(--blue); }
+.foot-text { color: var(--muted); font-size: .98rem; line-height: 1.5; margin: .4rem 0 1rem; }
+.foot-note { color: var(--ink); font-size: .92rem; line-height: 1.5; margin: .9rem 0 1rem; }
+.foot-note b { font-weight: 700; }
+.foot-head { text-transform: uppercase; letter-spacing: .09em; font-size: .76rem; font-weight: 700; color: var(--muted); margin-bottom: .2rem; }
+.st-key-footer a[data-testid="stPageLink-NavLink"] { padding: .1rem 0; }
+.st-key-footer a[data-testid="stPageLink-NavLink"]:hover { background: transparent; }
+.st-key-footer a[data-testid="stPageLink-NavLink"]:hover p, .foot-link:hover { text-decoration: underline; }
+.st-key-footer a[data-testid="stPageLink-NavLink"] p,
+[data-testid="stMarkdownContainer"] a.foot-link { color: var(--ink); font-size: .98rem; text-decoration: none; }
+[data-testid="stMarkdownContainer"] p.foot-base { color: var(--faint); font-size: .88rem; border-top: 1px solid var(--line);
+  padding-top: 1rem; margin: 1.2rem 0 1rem; }
+
+/* ---- phones */
+@media (max-width: 640px) {
+  .st-key-topbar { flex-wrap: wrap; row-gap: .2rem; }
+  .st-key-menu a[data-testid="stPageLink-NavLink"] { padding-left: 0; }
+  .st-key-hero { padding: 1.6rem 0 1.4rem; }
+  .st-key-hero-art { display: none; }  /* on phones the headline and email box come first */
+  .st-key-hero h1 { font-size: 2.2rem; }
+  [data-testid="stMarkdownContainer"] p.lede { font-size: 1.08rem; }
+  .st-key-signup-row-home, .st-key-signup-row-footer { flex-wrap: wrap; }
+  .stat-value { font-size: 2.5rem; }
+  .stat-note { min-height: 0; }
+  .st-key-footer { margin-top: 3rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

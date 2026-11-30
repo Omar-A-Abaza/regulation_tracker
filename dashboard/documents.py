@@ -5,7 +5,7 @@ import pandas as pd
 import streamlit as st
 
 from dashboard import data, fuse
-from dashboard.common import (cached_documents, cached_health, cached_milestones, md, reload_button,
+from dashboard.common import (cached_documents, cached_health, cached_milestones, font_urls, md, reload_button,
                               safe_url, show_html)
 from database.models import utcnow
 
@@ -13,6 +13,9 @@ STATUS_ICONS = {"success": "✅ Working", "partial": "⚠️ Partly working", "f
 RISK_BADGES = {"Action Required": ":red-badge[🔴 Action Required]", "Watch": ":orange-badge[🟡 Watch]",
                "Informational": ":gray-badge[⚪ Informational]"}
 RISK_ORDER = {"Action Required": 0, "Watch": 1, "Informational": 2}
+# What an AI summary was written from.
+BASIS = {"full_text": "the full text", "excerpt": "the key parts of the full text",
+         "description_only": "the title and description only"}
 SORTS = {
     "Newest published": lambda docs: data.sort_newest_first(docs),
     "Newest found": lambda docs: sorted(docs, key=lambda d: d.date_detected, reverse=True),
@@ -33,7 +36,7 @@ def render_summary(summary: dict) -> None:
         if summary.get("actions_required"):
             st.markdown("**What to do:**\n" + "\n".join(f"- {md(a)}" for a in summary["actions_required"]))
         meta = summary.get("_meta", {})
-        basis = "the full text" if meta.get("based_on") == "full_text" else "the title and description only"
+        basis = BASIS.get(meta.get("based_on"), BASIS["description_only"])
         st.caption(f"Written by AI ({meta.get('model', 'Claude')}) from {basis}, "
                    f"on {meta.get('summarized_at', '')[:10]}. Check the source before acting.")
 
@@ -73,13 +76,14 @@ now, today = utcnow(), date.today()
 # ---------------------------------------------------------------- sidebar
 
 # Filters can be set from the link, e.g. ?category=gpai&urgency=Action Required&range=All time,
-# so a filtered view can be shared.
+# so a filtered view can be shared. ?new=week keeps only documents found this week; ?sort= picks the order.
 link = st.query_params
 linked_categories = [c for c in link.get_all("category") if c in data.CATEGORIES]
 linked_urgency = [r for r in link.get_all("urgency") if r in data.RISK_LEVELS]
 range_options = list(data.DATE_RANGES)
 linked_range = range_options.index(link["range"]) if link.get("range") in range_options \
     else range_options.index("All time")
+linked_sort = list(SORTS).index(link["sort"]) if link.get("sort") in SORTS else 0
 
 with st.sidebar:
     st.header("Filters")
@@ -93,6 +97,8 @@ with st.sidebar:
     risk_levels = st.multiselect("Urgency", list(data.RISK_LEVELS), format_func=data.RISK_LEVELS.get,
                                  placeholder="Any urgency", default=linked_urgency)
     range_label = st.selectbox("Date range", range_options, index=linked_range)
+    only_new = st.checkbox("Only new this week", value=link.get("new") == "week",
+                           help="Documents found in the last 7 days, not counting old ones found on a first check.")
     st.divider()
     reload_button()
 
@@ -100,18 +106,19 @@ with st.sidebar:
 
 st.title("All documents")
 upcoming = [i for i in fuse.build_items(cached_milestones(), docs, today) if i["urgency"] != "blown"][:5]
-st.caption("Next deadlines. Hover or tap a fuse for details; the Fuse board has them all.")
-show_html(fuse.render(upcoming, mode="small", theme=st.context.theme.type),
+st.caption("Next deadlines. Hover or tap a fuse for details; the Home page has them all.")
+show_html(fuse.render(upcoming, mode="small", fonts=font_urls()),
           fallback_height=fuse.frame_height(upcoming, "small"))
 
 # ---------------------------------------------------------------- the list
 
 search_col, sort_col = st.columns([3, 1])
 query = search_col.text_input("Search", placeholder="e.g. copyright, FTC, Omnibus")
-sort_label = sort_col.selectbox("Sort by", list(SORTS))
+sort_label = sort_col.selectbox("Sort by", list(SORTS), index=linked_sort)
 
+pool = data.new_this_week(docs, now) if only_new else docs
 shown = SORTS[sort_label](data.filter_documents(
-    docs, today=today, frameworks=frameworks, categories=categories, sources=sources,
+    pool, today=today, frameworks=frameworks, categories=categories, sources=sources,
     days=data.DATE_RANGES[range_label], query=query, risk_levels=risk_levels))
 st.subheader(f"{len(shown)} of {len(docs)} documents · {range_label.lower()}")
 st.caption("“Really new” = found after a source's first check, so not old documents found the first time.")

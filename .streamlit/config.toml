@@ -1,5 +1,27 @@
-# No [theme] section on purpose: setting a custom color locks Streamlit into light
-# mode. Without it, the dashboard follows the computer's light/dark setting.
+# The site is light only (see docs/design_brief.md), so the theme is set here.
+# Colors: one deep blue accent. Red, orange and green are only for urgency.
+[theme]
+base = "light"
+primaryColor = "#1b3a6b"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f4f6f9"
+textColor = "#1c2230"
+linkColor = "#1b3a6b"
+borderColor = "#e1e5eb"
+showWidgetBorder = true
+showSidebarBorder = true
+baseRadius = "6px"
+redColor = "#c0392b"
+orangeColor = "#c8650c"
+greenColor = "#2e7d4f"
+blueColor = "#1b3a6b"
+grayColor = "#8a93a3"
+# Streamlit ships both fonts, so nothing is loaded from Google: serif headings, sans-serif body.
+font = "sans-serif"
+headingFont = "serif"
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+headingFontSizes = ["2.9rem", "1.85rem", "1.3rem", "1.1rem", "1rem", "0.9rem"]
+chartCategoricalColors = ["#1b3a6b", "#6b8fc2", "#c8650c", "#2e7d4f", "#c0392b", "#8a93a3"]
 
 [client]
 # Hide developer buttons like "Deploy"; viewers only see the app.
