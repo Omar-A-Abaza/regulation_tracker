@@ -2,7 +2,7 @@
 
 > Automatic monitoring of AI regulation across the EU and the US, with a dashboard that answers two questions first: **what's about to blow, and what changed this week?**
 
-**Live dashboard:** https://YOUR-APP.streamlit.app <!-- TODO: replace with the real address after the first Streamlit Cloud deploy -->
+**Live dashboard:** https://gov-regulationtracker.streamlit.app/
 · **Updates itself every Monday**, no computer of yours needs to be on.
 
 ![The fuse board: every deadline is a bomb with a lit fuse. The red one is 11 days out, and its summary card is open](docs/images/home.png)
